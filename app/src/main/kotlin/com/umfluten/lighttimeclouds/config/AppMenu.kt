@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.umfluten.lighttimeclouds.R
 
 /**
- * The app bar's menu on every screen: where the app comes from, what it is, and how to support it.
+ * The app bar's menu on every screen: what the app is, where it comes from, and how to support it.
  * The logos of GitHub and Liberapay show which entries leave the app for those sites.
  */
 @Composable
@@ -50,17 +50,17 @@ internal fun AppMenu() {
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.menu_source)) },
-                onClick = { open(REPO_URL) },
-                leadingIcon = { Icon(painterResource(R.drawable.ic_github), contentDescription = null) },
-            )
-            DropdownMenuItem(
                 text = { Text(stringResource(R.string.menu_about)) },
                 onClick = {
                     expanded = false
                     showAbout = true
                 },
                 leadingIcon = { Icon(Icons.Outlined.Info, contentDescription = null) },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_source)) },
+                onClick = { open(REPO_URL) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_github), contentDescription = null) },
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.menu_support)) },
