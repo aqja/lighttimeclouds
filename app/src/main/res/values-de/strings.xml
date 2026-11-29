@@ -438,7 +438,7 @@
     <string name="astronomical_dusk">Ende astronomische Dämmerung</string>
 
     <!-- App menu and about dialog -->
-    <string name="menu_docs">Doku und Quellcode</string>
+    <string name="menu_source">Quellcode</string>
     <string name="menu_about">Über</string>
     <string name="menu_support">Unterstützen</string>
     <string name="about_version">Version %1$s</string>

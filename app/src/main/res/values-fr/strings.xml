@@ -444,7 +444,7 @@
     <string name="astronomical_dusk">Crépuscule astronomique</string>
 
     <!-- App menu and about dialog -->
-    <string name="menu_docs">Documentation et code source</string>
+    <string name="menu_source">Code source</string>
     <string name="menu_about">À propos</string>
     <string name="menu_support">Soutenir</string>
     <string name="about_version">Version %1$s</string>
