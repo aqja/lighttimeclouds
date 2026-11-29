@@ -84,3 +84,10 @@ THE POSSIBILITY OF SUCH DAMAGE.
 name from the [IANA Time Zone Database](https://www.iana.org/time-zones) (release 2026f). It lists the
 principal location of each time zone, from which the app suggests a time zone for a shared place. The
 file is in the public domain, as stated in its header.
+
+## Simple Icons
+
+The GitHub mark in `app/src/main/res/drawable/ic_github.xml` and the Liberapay logo in
+`app/src/main/res/drawable/ic_liberapay.xml` are the paths from [Simple Icons](https://simpleicons.org)
+13.0.0, released under CC0 1.0. The marks themselves belong to GitHub and Liberapay; the app shows them
+only next to the links to those sites.

@@ -459,7 +459,7 @@
     <string name="astronomical_dusk">Astronomical dusk</string>
 
     <!-- App menu and about dialog -->
-    <string name="menu_docs">Documentation and source code</string>
+    <string name="menu_source">Source code</string>
     <string name="menu_about">About</string>
     <string name="menu_support">Support</string>
     <string name="about_version">Version %1$s</string>

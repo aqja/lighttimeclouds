@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -25,11 +26,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.umfluten.lighttimeclouds.R
 
-/** The app bar's menu on every screen: where the app comes from, what it is, and how to support it. */
+/**
+ * The app bar's menu on every screen: where the app comes from, what it is, and how to support it.
+ * The logos of GitHub and Liberapay show which entries leave the app for those sites.
+ */
 @Composable
 internal fun AppMenu() {
     var expanded by remember { mutableStateOf(false) }
@@ -44,15 +49,24 @@ internal fun AppMenu() {
             Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.more_options))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(text = { Text(stringResource(R.string.menu_docs)) }, onClick = { open(REPO_URL) })
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_source)) },
+                onClick = { open(REPO_URL) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_github), contentDescription = null) },
+            )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.menu_about)) },
                 onClick = {
                     expanded = false
                     showAbout = true
                 },
+                leadingIcon = { Icon(Icons.Outlined.Info, contentDescription = null) },
             )
-            DropdownMenuItem(text = { Text(stringResource(R.string.menu_support)) }, onClick = { open(SUPPORT_URL) })
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_support)) },
+                onClick = { open(SUPPORT_URL) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_liberapay), contentDescription = null) },
+            )
         }
     }
     if (showAbout) {
