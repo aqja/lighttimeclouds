@@ -96,4 +96,4 @@ LightTimeClouds is free and stays free, with nothing to unlock. If you like it a
 
 ## License
 
-LightTimeClouds is licensed under the [MIT License](LICENSE.md). Ported or adopted parts of other projects (Horizon, Precomputed Atmospheric Scattering) keep their own licenses, see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+LightTimeClouds is licensed under the [MIT License](LICENSE.md). Ported or adopted parts of other projects (Horizon, Precomputed Atmospheric Scattering) and the libraries the app is built on keep their own licenses, see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md); the app shows these under About → Licenses. A new library fails the tests until its license is listed there.

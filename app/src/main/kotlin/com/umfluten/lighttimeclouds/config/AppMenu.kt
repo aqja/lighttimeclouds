@@ -39,6 +39,7 @@ import com.umfluten.lighttimeclouds.R
 internal fun AppMenu() {
     var expanded by remember { mutableStateOf(false) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
+    var showLicenses by rememberSaveable { mutableStateOf(false) }
     val uriHandler = LocalUriHandler.current
     fun open(url: String) {
         expanded = false
@@ -70,7 +71,10 @@ internal fun AppMenu() {
         }
     }
     if (showAbout) {
-        AboutDialog(onLicenses = { uriHandler.openIfPossible(LICENSES_URL) }, onDismiss = { showAbout = false })
+        AboutDialog(onLicenses = { showLicenses = true }, onDismiss = { showAbout = false })
+    }
+    if (showLicenses) {
+        LicensesDialog(onDismiss = { showLicenses = false })
     }
 }
 
@@ -123,9 +127,6 @@ private fun versionName(context: Context): String {
 }
 
 private const val REPO_URL = "https://github.com/aqja/lighttimeclouds"
-
-/** The licenses of ported and adopted parts of other projects. */
-private const val LICENSES_URL = "$REPO_URL/blob/main/THIRD_PARTY_NOTICES.md"
 
 /** The tip page on Liberapay; a plain link, so the app loads nothing from there itself. */
 private const val SUPPORT_URL = "https://liberapay.com/aqja/donate"
