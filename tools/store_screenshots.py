@@ -175,6 +175,9 @@ def preferences(widget_id: int, changes: Mapping[str, object]) -> bytes:
         "place_default_zone": PLACE["zone"],
         f"w{widget_id}_place": "default",
         f"w{widget_id}_configured": True,
+        # Saved by every widget configured since the option exists; without it the app takes the
+        # widget for an old one and puts midnight at the top.
+        f"w{widget_id}_noon_at_top": True,
     }
     prefs.update({f"w{widget_id}_{k}": v for k, v in changes.items()})
     return b"".join(_field(1, _field(1, k.encode()) + _field(2, _value(v))) for k, v in prefs.items())
