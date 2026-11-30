@@ -104,3 +104,63 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
 }
+
+/** Copies the license files from the project root into the APK's assets, for the app's license page. */
+abstract class CopyLicenseAssets : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val licenseFiles: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val dir = outputDir.get().asFile
+        dir.deleteRecursively()
+        dir.mkdirs()
+        licenseFiles.forEach { it.copyTo(dir.resolve(it.name)) }
+    }
+}
+
+val copyLicenseAssets = tasks.register<CopyLicenseAssets>("copyLicenseAssets") {
+    licenseFiles.from(rootProject.file("LICENSE.md"), rootProject.file("THIRD_PARTY_NOTICES.md"))
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(copyLicenseAssets, CopyLicenseAssets::outputDir)
+    }
+}
+
+// Every library compiled into the release APK must be named in THIRD_PARTY_NOTICES.md by its Maven
+// group (`group` or a prefix as `prefix.*`), so a new dependency fails the tests until its license
+// is listed there.
+val checkThirdPartyNotices = tasks.register("checkThirdPartyNotices") {
+    description = "Checks that THIRD_PARTY_NOTICES.md covers every library in the release APK."
+    val notices = rootProject.layout.projectDirectory.file("THIRD_PARTY_NOTICES.md")
+    val groups = configurations.named("releaseRuntimeClasspath").flatMap { configuration ->
+        configuration.incoming.resolutionResult.rootComponent.map { root ->
+            val seen = mutableSetOf<ResolvedComponentResult>()
+            val queue = ArrayDeque(listOf(root))
+            while (queue.isNotEmpty()) {
+                val component = queue.removeFirst()
+                if (!seen.add(component)) continue
+                component.dependencies.filterIsInstance<ResolvedDependencyResult>().forEach { queue.add(it.selected) }
+            }
+            seen.mapNotNull { (it.id as? ModuleComponentIdentifier)?.group }.toSortedSet()
+        }
+    }
+    inputs.file(notices)
+    inputs.property("groups", groups)
+    doLast {
+        val named = Regex("`([A-Za-z0-9_.-]+?)(\\.\\*)?`").findAll(notices.asFile.readText())
+            .map { it.groupValues[1] to it.groupValues[2].isNotEmpty() }.toList()
+        val missing = groups.get().filterNot { group ->
+            named.any { (name, isPrefix) -> group == name || (isPrefix && group.startsWith("$name.")) }
+        }
+        check(missing.isEmpty()) { "THIRD_PARTY_NOTICES.md names no license for: ${missing.joinToString()}" }
+    }
+}
+
+tasks.withType<Test>().configureEach { dependsOn(checkThirdPartyNotices) }

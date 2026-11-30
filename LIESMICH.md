@@ -96,4 +96,4 @@ LightTimeClouds ist und bleibt kostenlos, es gibt nichts freizuschalten. Wenn di
 
 ## Lizenz
 
-LightTimeClouds steht unter der [MIT-Lizenz](LICENSE.md). Portierte oder übernommene Teile fremder Projekte (Horizon, Precomputed Atmospheric Scattering) behalten ihre eigenen Lizenzen, siehe [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+LightTimeClouds steht unter der [MIT-Lizenz](LICENSE.md). Portierte oder übernommene Teile fremder Projekte (Horizon, Precomputed Atmospheric Scattering) und die Bibliotheken, auf denen die App aufbaut, behalten ihre eigenen Lizenzen, siehe [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md); die App zeigt sie unter Über → Lizenzen. Eine neue Bibliothek lässt die Tests scheitern, bis ihre Lizenz dort steht.

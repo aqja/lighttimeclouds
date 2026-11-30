@@ -7,6 +7,7 @@
     <string name="action_save">Speichern</string>
     <string name="action_cancel">Abbrechen</string>
     <string name="action_ok">OK</string>
+    <string name="action_close">Schließen</string>
     <string name="action_change">Ändern</string>
     <string name="action_edit">Bearbeiten</string>
     <string name="action_delete">Löschen</string>
