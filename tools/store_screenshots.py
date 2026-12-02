@@ -8,9 +8,10 @@
   2  home screen, widget with place name, weather ring and summary
   3–6 the widget's settings: tabs weather, times, settings (one topic open), preview
 
-The scene is Berlin a little before sunset, with a demo status bar. Settings are written straight
-into the app's preferences file and the forecast is fetched once and reused for every language, so
-all shots show the same weather.
+The scene is Berlin a little before sunset, with a demo status bar, in the dark theme: the widget
+follows the system's theme, and only its light figures stand out on the dark wallpaper. Settings
+are written straight into the app's preferences file and the forecast is fetched once and reused
+for every language, so all shots show the same weather.
 
 One-time setup of the emulator (kept in its AVD):
   - a launcher with room for a full-width 4x4 widget above the icon row (Lawnchair works well),
@@ -255,12 +256,13 @@ def strings(locale: str) -> dict[str, str]:
 
 
 def switch_locale(device: Device, locale: str) -> None:
+    if device.shell("getprop persist.sys.locale") != locale:
+        device.shell(f"setprop persist.sys.locale {locale}; setprop ctl.restart zygote")
+        time.sleep(5)
+        device.wait_for_boot()
+    # The app follows the system language. Cleared only after the restart, which can bring back an
+    # app language set by hand before.
     device.shell(f"cmd locale set-app-locales {PACKAGE} --locales ''", check=False)
-    if device.shell("getprop persist.sys.locale") == locale:
-        return
-    device.shell(f"setprop persist.sys.locale {locale}; setprop ctl.restart zygote")
-    time.sleep(5)
-    device.wait_for_boot()
 
 
 def shoot_locale(device: Device, wid: int, locale: str, at: dt.datetime, forecast: Path) -> None:
@@ -309,6 +311,7 @@ def main() -> None:
     device = Device(args.serial)
     device.run("root")
     device.wait_for_boot()
+    device.shell("cmd uimode night yes")
     if args.apk:
         device.run("install", "-r", str(args.apk))
     WORK.mkdir(parents=True, exist_ok=True)
