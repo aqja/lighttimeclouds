@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <string name="widget_content_description">Sonnen- und Monduhr</string>
     <string name="widget_open_clock">Uhr-App öffnen</string>
 
@@ -443,8 +443,8 @@
     <string name="menu_about">Über</string>
     <string name="menu_support">Unterstützen</string>
     <string name="about_version">Version %1$s</string>
-    <string name="about_text">Analoge Sonnen- und Monduhr für den Startbildschirm. Frei und quelloffen unter der MIT-Lizenz, © 2026 aqja. Ohne Werbung, ohne Tracking.</string>
-    <!-- "2000-82B" is part of the theory's name, not a range. -->
-    <string name="about_credits" tools:ignore="TypographyDashes">Sonne und Mond nach den Theorien ELP 2000-82B und VSOP87 (IMCCE, Pariser Sternwarte), Himmelsfarben nach Horizon (MIT-Lizenz). %1$s.</string>
+    <string name="about_text">Analoge Sonnen- und Monduhr für den Startbildschirm.</string>
+    <string name="about_license">Frei und quelloffen unter der MIT-Lizenz, ©\u00A02026 aqja.</string>
+    <string name="about_privacy">Ohne Werbung, ohne Tracking.</string>
     <string name="about_licenses">Lizenzen</string>
 </resources>

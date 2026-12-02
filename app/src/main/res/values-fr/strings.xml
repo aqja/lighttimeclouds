@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- French typography: a narrow no-break space before ; ? ! and %, a no-break space before : and inside « ». -->
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <string name="widget_content_description">Horloge solaire et lunaire</string>
     <string name="widget_open_clock">Ouvrir l’application d’horloge</string>
 
@@ -449,8 +449,8 @@
     <string name="menu_about">À propos</string>
     <string name="menu_support">Soutenir</string>
     <string name="about_version">Version %1$s</string>
-    <string name="about_text">Horloge analogique du soleil et de la lune pour l’écran d’accueil. Libre et open source sous licence MIT, © 2026 aqja. Sans publicité ni pistage.</string>
-    <!-- "2000-82B" is part of the theory's name, not a range. -->
-    <string name="about_credits" tools:ignore="TypographyDashes">Soleil et lune d’après les théories ELP 2000-82B et VSOP87 (IMCCE, Observatoire de Paris), couleurs du ciel d’après Horizon (licence MIT). %1$s.</string>
+    <string name="about_text">Horloge analogique du soleil et de la lune pour l’écran d’accueil.</string>
+    <string name="about_license">Libre et open source sous licence MIT, ©\u00A02026 aqja.</string>
+    <string name="about_privacy">Sans publicité ni pistage.</string>
     <string name="about_licenses">Licences</string>
 </resources>
