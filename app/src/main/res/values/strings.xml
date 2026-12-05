@@ -98,6 +98,10 @@
     <string name="color_mode_light">Light</string>
     <string name="color_mode_dark">Dark</string>
     <string name="color_mode_auto_hint">Follows the system dark mode.</string>
+    <string name="color_mode_auto_wallpaper_hint">Light or dark, whichever reads better on your wallpaper.</string>
+    <string name="background_opacity_label">Background</string>
+    <string name="background_opacity_value">%1$d%%</string>
+    <string name="background_opacity_hint">A round area behind the dial, dark under light numerals and light under dark ones, for a busy wallpaper.</string>
     <string name="section_tap_action">Tapping opens</string>
     <string name="tap_action_system_clock">Clock app</string>
     <string name="tap_action_own_app">This app</string>

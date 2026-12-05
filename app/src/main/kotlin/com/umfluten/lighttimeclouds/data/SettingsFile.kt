@@ -47,6 +47,7 @@ object SettingsFile {
                 put("place", settings.place.id)
                 put("displayMode", settings.displayMode.name)
                 put("colorMode", settings.colorMode.name)
+                put("backgroundOpacity", settings.backgroundOpacity)
                 put("tapAction", settings.tapAction.name)
                 put("switchStrategyType", settings.switchStrategyType.name)
                 put("switchTime1Minutes", settings.switchTime1Minutes)
@@ -102,6 +103,7 @@ object SettingsFile {
             place = places.firstOrNull { it.id == s.string("place") } ?: places.first(),
             displayMode = s.enumOr("displayMode", d.displayMode),
             colorMode = s.enumOr("colorMode", d.colorMode),
+            backgroundOpacity = (s.int("backgroundOpacity") ?: d.backgroundOpacity).coerceIn(0, WidgetSettings.MAX_BACKGROUND_OPACITY),
             tapAction = s.enumOr("tapAction", d.tapAction),
             switchStrategyType = s.enumOr("switchStrategyType", d.switchStrategyType),
             switchTime1Minutes = minutes("switchTime1Minutes", d.switchTime1Minutes),

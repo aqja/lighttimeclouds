@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -319,7 +320,17 @@ private fun SettingsContent(
             selected = settings.colorMode,
             onSelect = { viewModel.update { s -> s.copy(colorMode = it) } },
         )
-        Hint(stringResource(if (settings.colorMode == ColorMode.AUTO) R.string.color_mode_auto_hint else R.string.color_mode_hint))
+        Hint(
+            stringResource(
+                when {
+                    settings.colorMode != ColorMode.AUTO -> R.string.color_mode_hint
+                    // Only from Android 12 on does the system say whether dark text reads on the wallpaper.
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> R.string.color_mode_auto_wallpaper_hint
+                    else -> R.string.color_mode_auto_hint
+                },
+            ),
+        )
+        BackgroundOpacitySetting(settings, viewModel)
         FieldLabel(stringResource(R.string.label_position_label))
         SegmentedChoice(
             options = listOf(
@@ -649,6 +660,23 @@ private fun RingSwitchSetting(settings: WidgetSettings, viewModel: ConfigViewMod
     }
 }
 
+/** Opacity of the round area behind the dial; at 0 there is none. */
+@Composable
+private fun BackgroundOpacitySetting(settings: WidgetSettings, viewModel: ConfigViewModel) {
+    val opacity = settings.backgroundOpacity
+    LabeledSlider(
+        label = stringResource(R.string.background_opacity_label),
+        value = if (opacity == 0) stringResource(R.string.label_position_none) else stringResource(R.string.background_opacity_value, opacity),
+        position = opacity.toFloat(),
+        range = 0f..WidgetSettings.MAX_BACKGROUND_OPACITY.toFloat(),
+        steps = WidgetSettings.MAX_BACKGROUND_OPACITY / BACKGROUND_OPACITY_STEP - 1,
+        onChange = { viewModel.update { s -> s.copy(backgroundOpacity = it.roundToInt()) } },
+    )
+    if (opacity > 0) {
+        Hint(stringResource(R.string.background_opacity_hint))
+    }
+}
+
 /** How far before the end of the shown window the ring fades out. */
 @Composable
 private fun RingEndFadeSetting(settings: WidgetSettings, viewModel: ConfigViewModel) {
@@ -716,6 +744,9 @@ internal fun SkyTopElevationSlider(elevationDeg: Int, onChange: (Int) -> Unit) {
 
 private const val SKY_TOP_ELEVATION_STEP = 5
 private const val RING_END_FADE_STEP = 5
+
+/** Percent per step of the background opacity slider. */
+private const val BACKGROUND_OPACITY_STEP = 10
 
 /** Weather, times, settings and preview. */
 private const val MAX_TABS = 4

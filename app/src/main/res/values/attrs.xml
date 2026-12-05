@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Halo under the widget's texts, set by WidgetOnDark / WidgetOnLight. -->
+    <attr name="widgetTextHalo" format="color" />
+</resources>

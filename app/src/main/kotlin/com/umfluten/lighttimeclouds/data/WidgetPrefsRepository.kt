@@ -21,6 +21,7 @@ class WidgetPrefsRepository(private val context: Context) {
         val place = placeKey(widgetId)
         val displayMode = stringPreferencesKey(prefix + "display_mode")
         val colorMode = stringPreferencesKey(prefix + "color_mode")
+        val backgroundOpacity = intPreferencesKey(prefix + "background_opacity")
         val tapAction = stringPreferencesKey(prefix + "tap_action")
         val switchStrategy = stringPreferencesKey(prefix + "switch_strategy")
         val switchTime1 = intPreferencesKey(prefix + "switch_t1")
@@ -61,6 +62,7 @@ class WidgetPrefsRepository(private val context: Context) {
             place = prefs[k.place]?.let { PlacesRepository.readPlace(prefs, it) } ?: PlacesRepository.fallbackPlace(prefs),
             displayMode = prefs.enumOr(k.displayMode, d.displayMode),
             colorMode = prefs.enumOr(k.colorMode, d.colorMode),
+            backgroundOpacity = (prefs[k.backgroundOpacity] ?: d.backgroundOpacity).coerceIn(0, WidgetSettings.MAX_BACKGROUND_OPACITY),
             tapAction = prefs.enumOr(k.tapAction, d.tapAction),
             switchStrategyType = prefs.enumOr(k.switchStrategy, d.switchStrategyType),
             switchTime1Minutes = prefs[k.switchTime1] ?: d.switchTime1Minutes,
@@ -99,6 +101,7 @@ class WidgetPrefsRepository(private val context: Context) {
             prefs[k.place] = settings.place.id
             prefs[k.displayMode] = settings.displayMode.name
             prefs[k.colorMode] = settings.colorMode.name
+            prefs[k.backgroundOpacity] = settings.backgroundOpacity
             prefs[k.tapAction] = settings.tapAction.name
             prefs[k.switchStrategy] = settings.switchStrategyType.name
             prefs[k.switchTime1] = settings.switchTime1Minutes

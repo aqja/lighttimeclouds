@@ -470,6 +470,43 @@ class ClockFacePreviewTest {
             mixedForecast().copy(fetchedAt = now.toInstant().minus(Duration.ofHours(9))),
             darkBackground = true,
         )
+        // The round area behind the dial, under light and under dark chrome, also out to the outer temperatures.
+        render("dial", "12h_dark_background_40", weatherSettings.copy(colorMode = ColorMode.DARK, backgroundOpacity = 40), mixedForecast(), darkBackground = false)
+        render("dial", "12h_light_background_70", weatherSettings.copy(colorMode = ColorMode.LIGHT, backgroundOpacity = 70), mixedForecast(), darkBackground = true)
+        render("dial", "default_weather_background_50", WidgetSettings(widgetId = 1, showWeather = true, backgroundOpacity = 50), mixedForecast(), darkBackground = true)
+    }
+
+    /** A plain 12-hour dial with nothing but numerals, ticks and hands inside the ring, at 14:20. */
+    private val bareDial = WidgetSettings(widgetId = 1, displayMode = DisplayMode.TWELVE_HOUR, showMoon = false)
+
+    /** The point [r] px from the center of a 600 px clock at [screenDeg] (0 = top, clockwise), moved [aside] px clockwise across that line. */
+    private fun pixelAt(r: Double, screenDeg: Double, aside: Double = 0.0): Pair<Int, Int> {
+        val rad = Math.toRadians(screenDeg - 90.0)
+        return (300 + cos(rad) * r - sin(rad) * aside).toInt() to (300 + sin(rad) * r + cos(rad) * aside).toInt()
+    }
+
+    @Test
+    fun haloLiesUnderTheChromeInTheOppositeTone() {
+        // Beside the hour hand (2:20, 70°; about 10 px wide) and well away from anything drawn.
+        val (bx, by) = pixelAt(70.0, 70.0, aside = 9.0)
+        val (fx, fy) = pixelAt(70.0, 250.0)
+        for ((mode, dark) in listOf(ColorMode.DARK to true, ColorMode.LIGHT to false)) {
+            val clock = renderClock(bareDial.copy(colorMode = mode), null)
+            val beside = clock.getPixel(bx, by)
+            assertTrue("$mode: no halo beside the hand", Color.alpha(beside) > 40)
+            assertEquals("$mode: halo in the wrong tone", dark, Color.green(beside) < 128)
+            assertEquals("$mode: halo reaches far from the hand", 0, Color.alpha(clock.getPixel(fx, fy)))
+        }
+    }
+
+    @Test
+    fun backgroundFillsTheDialAtItsOpacity() {
+        val (x, y) = pixelAt(70.0, 250.0)
+        val clock = renderClock(bareDial.copy(colorMode = ColorMode.DARK, backgroundOpacity = 50), null)
+        assertEquals("inside the dial", 127.0, Color.alpha(clock.getPixel(x, y)).toDouble(), 2.0)
+        assertTrue("dark under light chrome", Color.green(clock.getPixel(x, y)) < 64)
+        assertEquals("beyond the ring", 0, Color.alpha(clock.getPixel(3, 3)))
+        assertEquals("without", 0, Color.alpha(renderClock(bareDial.copy(colorMode = ColorMode.DARK), null).getPixel(x, y)))
     }
 
     /**

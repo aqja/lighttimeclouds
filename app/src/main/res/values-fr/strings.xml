@@ -98,6 +98,10 @@
     <string name="color_mode_light">Clair</string>
     <string name="color_mode_dark">Sombre</string>
     <string name="color_mode_auto_hint">Suit le mode sombre du système.</string>
+    <string name="color_mode_auto_wallpaper_hint">Clair ou sombre, selon ce qui se lit le mieux sur votre fond d’écran.</string>
+    <string name="background_opacity_label">Fond</string>
+    <string name="background_opacity_value">%1$d\u00A0%%</string>
+    <string name="background_opacity_hint">Une zone ronde derrière le cadran, sombre sous des chiffres clairs et claire sous des chiffres sombres, pour un fond d’écran chargé.</string>
     <string name="section_tap_action">Un appui ouvre</string>
     <string name="tap_action_system_clock">L’horloge</string>
     <string name="tap_action_own_app">Cette appli</string>

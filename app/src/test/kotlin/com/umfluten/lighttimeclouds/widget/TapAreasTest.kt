@@ -56,7 +56,7 @@ class TapAreasTest {
 
     private fun remoteViews(tapAction: TapAction): RemoteViews {
         val context = RuntimeEnvironment.getApplication()
-        return RemoteViews(context.packageName, R.layout.widget_clock).also {
+        return RemoteViews(context.packageName, R.layout.widget_clock_on_dark).also {
             TapActionResolver.bind(context, it, 1, WidgetSettings(widgetId = 1, tapAction = tapAction), clockSidePx = 400)
         }
     }

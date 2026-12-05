@@ -97,6 +97,10 @@
     <string name="color_mode_light">Hell</string>
     <string name="color_mode_dark">Dunkel</string>
     <string name="color_mode_auto_hint">Folgt dem Dunkelmodus des Systems.</string>
+    <string name="color_mode_auto_wallpaper_hint">Hell oder dunkel, je nachdem, was auf deinem Hintergrundbild besser zu lesen ist.</string>
+    <string name="background_opacity_label">Hintergrundfläche</string>
+    <string name="background_opacity_value">%1$d\u00A0%%</string>
+    <string name="background_opacity_hint">Eine runde Fläche hinter dem Zifferblatt, dunkel unter hellen Ziffern und hell unter dunklen, für ein unruhiges Hintergrundbild.</string>
     <string name="section_tap_action">Antippen öffnet</string>
     <string name="tap_action_system_clock">Uhr-App</string>
     <string name="tap_action_own_app">Diese App</string>

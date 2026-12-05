@@ -97,6 +97,10 @@
     <string name="color_mode_light">Claro</string>
     <string name="color_mode_dark">Oscuro</string>
     <string name="color_mode_auto_hint">Sigue el modo oscuro del sistema.</string>
+    <string name="color_mode_auto_wallpaper_hint">Claro u oscuro, según lo que mejor se lea sobre tu fondo de pantalla.</string>
+    <string name="background_opacity_label">Fondo</string>
+    <string name="background_opacity_value">%1$d\u00A0%%</string>
+    <string name="background_opacity_hint">Un área redonda detrás de la esfera, oscura bajo números claros y clara bajo números oscuros, para un fondo de pantalla recargado.</string>
     <string name="section_tap_action">Al tocar se abre</string>
     <string name="tap_action_system_clock">App de reloj</string>
     <string name="tap_action_own_app">Esta app</string>
