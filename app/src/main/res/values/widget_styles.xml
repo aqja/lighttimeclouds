@@ -1,6 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="WidgetPlaceLabel">
+    <!-- Themes of the two widget layouts: the texts' halo in the opposite tone of their color, as
+         under the dial's numerals (ClockFaceRenderer). A text view has only one shadow, so it is
+         opaque and slightly lowered to show beside the letters at all. -->
+    <style name="WidgetOnDark">
+        <item name="widgetTextHalo">#FF000000</item>
+    </style>
+
+    <style name="WidgetOnLight">
+        <item name="widgetTextHalo">#FFFFFFFF</item>
+    </style>
+
+    <style name="WidgetText">
+        <item name="android:shadowColor">?attr/widgetTextHalo</item>
+        <item name="android:shadowRadius">5</item>
+        <item name="android:shadowDy">2</item>
+    </style>
+
+    <style name="WidgetPlaceLabel" parent="WidgetText">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:ellipsize">end</item>
@@ -10,7 +27,7 @@
         <item name="android:textSize">@dimen/widget_label_text_size</item>
     </style>
 
-    <style name="WidgetSummary">
+    <style name="WidgetSummary" parent="WidgetText">
         <item name="android:ellipsize">end</item>
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:textSize">@dimen/widget_summary_text_size</item>

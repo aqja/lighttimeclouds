@@ -20,6 +20,7 @@ class SettingsFileTest {
         place = paris,
         displayMode = DisplayMode.TWENTY_FOUR_HOUR,
         colorMode = ColorMode.DARK,
+        backgroundOpacity = 40,
         tapAction = TapAction.OWN_APP,
         switchStrategyType = SwitchStrategyType.TRAILING,
         switchTime1Minutes = 300,

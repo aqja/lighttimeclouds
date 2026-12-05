@@ -92,9 +92,8 @@ class ClockWidgetProvider : AppWidgetProvider() {
                 null
             }
 
-        /** Shows the place name above or below the clock per [WidgetSettings.labelPosition], in the dial's chrome color. */
-        private fun bindPlaceLabel(context: Context, views: RemoteViews, settings: WidgetSettings) {
-            val color = chromeColor(context, settings)
+        /** Shows the place name above or below the clock per [WidgetSettings.labelPosition], in the dial's chrome [color]. */
+        private fun bindPlaceLabel(views: RemoteViews, settings: WidgetSettings, color: Int) {
             for ((viewId, position) in listOf(R.id.widget_label_above to LabelPosition.ABOVE, R.id.widget_label_below to LabelPosition.BELOW)) {
                 val visible = settings.labelPosition == position
                 views.setViewVisibility(viewId, if (visible) View.VISIBLE else View.GONE)
@@ -107,10 +106,9 @@ class ClockWidgetProvider : AppWidgetProvider() {
 
         /**
          * Shows the weather summary left of, right of or below the clock per
-         * [WidgetSettings.summaryPosition], in the dial's chrome color; a null [text] hides it.
+         * [WidgetSettings.summaryPosition], in the dial's chrome [color]; a null [text] hides it.
          */
-        private fun bindSummary(context: Context, views: RemoteViews, settings: WidgetSettings, text: String?, widgetSize: Size) {
-            val color = chromeColor(context, settings)
+        private fun bindSummary(context: Context, views: RemoteViews, settings: WidgetSettings, text: String?, widgetSize: Size, color: Int) {
             for ((viewId, position) in listOf(
                 R.id.widget_summary_left to SummaryPosition.LEFT,
                 R.id.widget_summary_right to SummaryPosition.RIGHT,
@@ -225,7 +223,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
         /** Most sizes a widget's views may come in. */
         private const val MAX_LAYOUTS = 16
 
-        /** The views of widget [appWidgetId] for when it is laid out [widgetSize] (px) large. */
+        /** The views of widget [appWidgetId] for when it is laid out [widgetSize] (px) large; [dark] as for [chromeIsDark]. */
         internal fun viewsFor(
             context: Context,
             appWidgetId: Int,
@@ -233,11 +231,17 @@ class ClockWidgetProvider : AppWidgetProvider() {
             bitmap: Bitmap,
             summary: String?,
             widgetSize: Size,
-        ): RemoteViews = RemoteViews(context.packageName, R.layout.widget_clock).also { views ->
-            views.setImageViewBitmap(R.id.widget_clock_image, bitmap)
-            bindPlaceLabel(context, views, settings)
-            bindSummary(context, views, settings, summary, widgetSize)
-            TapActionResolver.bind(context, views, appWidgetId, settings, shownClockSide(context, settings, summary, widgetSize))
+            dark: Boolean = chromeIsDark(context, settings.colorMode),
+        ): RemoteViews {
+            // The two layouts differ only in the halo under the texts, dark or light like the dial's.
+            val layout = if (dark) R.layout.widget_clock_on_dark else R.layout.widget_clock_on_light
+            val chrome = chromeColor(context, dark)
+            return RemoteViews(context.packageName, layout).also { views ->
+                views.setImageViewBitmap(R.id.widget_clock_image, bitmap)
+                bindPlaceLabel(views, settings, chrome)
+                bindSummary(context, views, settings, summary, widgetSize, chrome)
+                TapActionResolver.bind(context, views, appWidgetId, settings, shownClockSide(context, settings, summary, widgetSize))
+            }
         }
 
         /** Renders and pushes one widget; a freshly placed, never-saved widget uses the template settings. */
@@ -247,12 +251,14 @@ class ClockWidgetProvider : AppWidgetProvider() {
 
             val sizePx = WidgetSizing.currentSizePx(context, appWidgetManager, appWidgetId)
             val nextAlarm = if (settings.showNextAlarm) nextAlarm(context) else null
-            val bitmap = ClockFaceRenderer.render(context, sizePx, settings, weather, nextAlarm = nextAlarm)
+            // Asked once: with ColorMode.AUTO it takes a call to the system for the wallpaper.
+            val dark = chromeIsDark(context, settings.colorMode)
+            val bitmap = ClockFaceRenderer.render(context, sizePx, settings, weather, nextAlarm = nextAlarm, dark = dark)
 
             val summary = summaryText(context, settings, weather)
             val sizesDp = WidgetSizing.reportedSizesDp(appWidgetManager.getAppWidgetOptions(appWidgetId))
             val views = viewsPerLayout(sizesDp) { sizeDp ->
-                viewsFor(context, appWidgetId, settings, bitmap, summary, WidgetSizing.sizePx(context, sizeDp))
+                viewsFor(context, appWidgetId, settings, bitmap, summary, WidgetSizing.sizePx(context, sizeDp), dark)
             }
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }
