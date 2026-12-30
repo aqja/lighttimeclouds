@@ -1,5 +1,6 @@
 package com.umfluten.lighttimeclouds.astro
 
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -24,10 +25,6 @@ enum class SolarEventType {
 
 /** [instant] is null when the event does not occur that day (polar day/night, white nights). */
 data class SolarEvent(val type: SolarEventType, val instant: Instant?)
-
-enum class MoonEventType { MOONRISE, MOONSET }
-
-data class MoonEvent(val type: MoonEventType, val instant: Instant)
 
 object SolarDay {
 
@@ -63,22 +60,14 @@ object SolarDay {
         )
     }
 
-    /** All moonrises and moonsets in [[start], [end]], chronologically; there can be none or several. */
-    fun moonEventsBetween(start: Instant, end: Instant, zone: ZoneId, latitude: Double, longitude: Double): List<MoonEvent> {
-        val firstDay = start.atZone(zone).toLocalDate().minusDays(1)
-        val lastDay = end.atZone(zone).toLocalDate()
-        return generateSequence(firstDay) { it.plusDays(1) }
-            .takeWhile { !it.isAfter(lastDay) }
-            .flatMap { date ->
-                val times = SunMoonCalculator.moonTimes(date.atStartOfDay(zone).toInstant(), latitude, longitude)
-                listOfNotNull(
-                    times.rise?.let { MoonEvent(MoonEventType.MOONRISE, it) },
-                    times.set?.let { MoonEvent(MoonEventType.MOONSET, it) },
-                )
-            }
-            .filter { !it.instant.isBefore(start) && !it.instant.isAfter(end) }
-            .distinctBy { it.type to it.instant.epochSecond / 600 }
-            .sortedBy { it.instant }
-            .toList()
+    /** Moonrise and moonset on the calendar day [date] in [zone]; null where the day has none. */
+    fun moonTimesOn(date: LocalDate, zone: ZoneId, latitude: Double, longitude: Double): SunMoonCalculator.MoonTimes {
+        val start = date.atStartOfDay(zone).toInstant()
+        val end = date.plusDays(1).atStartOfDay(zone).toInstant()
+        // With a clock change the day lasts 23 or 25 hours: search 24 from its start and 24 up to its end.
+        val searches = listOf(start, end.minus(Duration.ofDays(1))).distinct()
+            .map { SunMoonCalculator.moonTimes(it, latitude, longitude) }
+        fun within(instants: List<Instant?>) = instants.filterNotNull().filter { !it.isBefore(start) && it.isBefore(end) }.minOrNull()
+        return SunMoonCalculator.MoonTimes(within(searches.map { it.rise }), within(searches.map { it.set }))
     }
 }
