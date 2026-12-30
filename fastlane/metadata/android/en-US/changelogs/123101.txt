@@ -1,0 +1,1 @@
+Beta: the weather chart has a calmer right axis, one mark every sixth with a guide line. The temperatures sit on the same lines, in finer round steps. The “Times” tab shows today's moonrise and moonset and opens to the next three days.
