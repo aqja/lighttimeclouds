@@ -1,0 +1,1 @@
+Beta: el gráfico del tiempo tiene un eje derecho más tranquilo, con una marca cada sexto y su línea guía. Las temperaturas están en las mismas líneas, en pasos redondos más finos. La pestaña «Horas» muestra la salida y la puesta de la luna de hoy y se despliega para los tres días siguientes.

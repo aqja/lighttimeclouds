@@ -23,8 +23,8 @@ android {
         // The version is the release date: (year - 2026).month.day-n, n counting that day's
         // releases. versionCode is (year - 2026) * 1000000 + month * 10000 + day * 100 + n, so it
         // keeps rising. Both stay literals, as F-Droid reads them from this file.
-        versionCode = 120601
-        versionName = "0.12.06-1"
+        versionCode = 123101
+        versionName = "0.12.31-1"
     }
 
     signingConfigs {

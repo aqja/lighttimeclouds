@@ -1,0 +1,1 @@
+Bêta : le graphique météo a un axe droit plus calme, avec un repère à chaque sixième et sa ligne. Les températures sont sur les mêmes lignes, par paliers ronds plus fins. L’onglet « Horaires » indique le lever et le coucher de lune du jour et se déplie sur les trois jours suivants.
