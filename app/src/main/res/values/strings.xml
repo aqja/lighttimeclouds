@@ -413,7 +413,7 @@
     <string name="date_time">%1$s, %2$s</string>
     <string name="moon_phase">Moon phase</string>
     <string name="moon_illuminated">%1$d%% illuminated</string>
-    <string name="moon_no_events">No moonrise or moonset on this solar day</string>
+    <string name="moon_no_events">No moonrise or moonset today</string>
     <string name="moon_stays_up">The moon stays above the horizon.</string>
     <string name="moon_stays_down">The moon stays below the horizon.</string>
     <string name="moonrise">Moonrise</string>

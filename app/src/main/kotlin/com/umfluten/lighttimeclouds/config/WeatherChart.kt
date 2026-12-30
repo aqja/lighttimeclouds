@@ -100,10 +100,10 @@ internal fun WeatherChart(
     val thumbColor = MaterialTheme.colorScheme.primary
 
     val temperatures = rows.flatMap { listOfNotNull(it.temperatureC, it.apparentTemperatureC) }
-    val (tMin, tMax, tStep) = temperatureScale(temperatures)
-    val maxPrecipitation = ceil(maxOf(MIN_PRECIPITATION_SCALE_MM, rows.maxOf { it.precipitation.precipitationMm }))
-    val precipitationScaleLabel = stringResource(R.string.weather_amount, maxPrecipitation.toInt().toString())
-    val fullCoverLabel = stringResource(R.string.percent, 100)
+    val (tMid, tStep) = temperatureScale(temperatures)
+    // An even number of millimeters, so the mark at half the scale is a whole one.
+    val maxPrecipitation = 2 * ceil(maxOf(MIN_PRECIPITATION_SCALE_MM, rows.maxOf { it.precipitation.precipitationMm }) / 2)
+    val halfPrecipitationLabel = stringResource(R.string.weather_amount, (maxPrecipitation / 2).toInt().toString())
     val halfCoverLabel = stringResource(R.string.percent, 50)
     val winds = rows.flatMap { listOfNotNull(it.windSpeedKmh, it.windGustsKmh) }
     val maxWind = maxOf(MIN_WIND_SCALE_KMH, ceil((winds.maxOrNull() ?: 0.0) / 10.0) * 10.0)
@@ -176,25 +176,22 @@ internal fun WeatherChart(
                 val skyBottom = SKY_HEIGHT.toPx()
                 // Vertical gradients do not depend on x, so each sample's brushes serve wherever it is drawn.
                 val skyBrushes = sky.map { Brush.verticalGradient(it.sky, 0f, skyBottom) }
-                // Right axis: depth of the clouds by cover, the wind's scale on either side of the middle
-                // with its unit there, height of the precipitation bars. Where two scales share a line,
-                // each label stands on the side of its band.
+                // Right axis, a mark every sixth of the sky: half cloud cover, the wind's scale on either
+                // side of the middle with its unit there, half the precipitation scale.
                 val rightLabels = listOf(
-                    AxisLabel(measurer.measure(halfCoverLabel, labelStyle), CLOUD_SHARE / 2f, 0f),
-                    AxisLabel(measurer.measure(fullCoverLabel, labelStyle), CLOUD_SHARE, -1f),
-                    AxisLabel(measurer.measure(windScaleLabel, labelStyle), WIND_CENTER - WIND_SHARE, 1f),
-                    AxisLabel(measurer.measure(windUnitLabel, labelStyle), WIND_CENTER, 0f),
-                    AxisLabel(measurer.measure(windScaleLabel, labelStyle), WIND_CENTER + WIND_SHARE, -1f),
-                    AxisLabel(measurer.measure(precipitationScaleLabel, labelStyle), 1f - PRECIPITATION_SHARE, 1f),
+                    AxisLabel(measurer.measure(halfCoverLabel, labelStyle), CLOUD_SHARE / 2f),
+                    AxisLabel(measurer.measure(windScaleLabel, labelStyle), WIND_CENTER - WIND_SHARE),
+                    AxisLabel(measurer.measure(windUnitLabel, labelStyle), WIND_CENTER),
+                    AxisLabel(measurer.measure(windScaleLabel, labelStyle), WIND_CENTER + WIND_SHARE),
+                    AxisLabel(measurer.measure(halfPrecipitationLabel, labelStyle), 1f - PRECIPITATION_SHARE / 2f),
                 )
                 onDrawBehind {
                     val right = size.width - rightGutter
                     val from = windowStart()
                     val perPx = WINDOW.seconds / (right - left)
                     fun x(instant: Instant): Float = (left + (seconds(instant) - from) / perPx).toFloat()
-                    val tempTop = TEMPERATURE_MARGIN.toPx()
-                    val tempBottom = skyBottom - TEMPERATURE_MARGIN.toPx()
-                    fun y(celsius: Double): Float = (tempBottom - (celsius - tMin) / (tMax - tMin) * (tempBottom - tempTop)).toFloat()
+                    // A step of the temperature axis is a third of the sky, so its labels share the right axis' lines.
+                    fun y(celsius: Double): Float = (skyBottom * (0.5 - (celsius - tMid) / tStep / 3)).toFloat()
                     val precipitationTop = skyBottom * (1f - PRECIPITATION_SHARE)
                     val visible = Instant.ofEpochSecond(from.toLong() - SKY_SAMPLE.seconds)..
                         Instant.ofEpochSecond((from + WINDOW.seconds).toLong() + HOUR.seconds)
@@ -241,15 +238,15 @@ internal fun WeatherChart(
                                 strokeWidth = 1.5.dp.toPx(),
                             )
                         }
+                        // The lines of the axes' marks, the only horizontal ones.
+                        val dashes = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx()))
+                        for (label in rightLabels) {
+                            val ly = skyBottom * label.share
+                            drawLine(SKY_INK.copy(alpha = 0.3f), Offset(left, ly), Offset(right, ly), strokeWidth = 1f, pathEffect = dashes)
+                        }
                         // The wind around the middle: mean wind filled, gusts outlined, scaled to [maxWind].
                         val windCenter = skyBottom * WIND_CENTER
                         val windReach = skyBottom * WIND_SHARE
-                        drawLine(
-                            SKY_INK.copy(alpha = 0.3f),
-                            Offset(left, windCenter), Offset(right, windCenter),
-                            strokeWidth = 1f,
-                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx())),
-                        )
                         val meanWind = rows.map { x(it.time) to it.windSpeedKmh?.let { v -> (v / maxWind).toFloat() * windReach } }
                         // A gust is the strongest of its hour, so it stands in the middle of it.
                         val gusts = rows.map { x(it.time.plus(HALF_HOUR)) to it.windGustsKmh?.let { v -> (v / maxWind).toFloat() * windReach } }
@@ -259,21 +256,6 @@ internal fun WeatherChart(
                         }
                         for (path in violinPaths(reachingEdges(meanWind, x(start), x(end)), windCenter)) {
                             drawPath(path, WIND_COLOR.copy(alpha = WIND_FILL_ALPHA))
-                        }
-
-                        // Scale of the precipitation bars, labeled on the right axis.
-                        drawLine(
-                            SKY_INK.copy(alpha = 0.35f),
-                            Offset(left, precipitationTop), Offset(right, precipitationTop),
-                            strokeWidth = 1f,
-                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx())),
-                        )
-
-                        // Temperature grid.
-                        var grid = tMin
-                        while (grid <= tMax + 1e-6) {
-                            drawLine(SKY_INK.copy(alpha = 0.18f), Offset(left, y(grid)), Offset(right, y(grid)), strokeWidth = 1f)
-                            grid += tStep
                         }
 
                         // Every six hours a faint line, at midnight a stronger one.
@@ -313,19 +295,16 @@ internal fun WeatherChart(
                         }
                     }
 
-                    for ((label, share, side) in rightLabels) {
+                    for ((label, share) in rightLabels) {
                         val ly = skyBottom * share
                         drawLine(gridColor, Offset(right, ly), Offset(right + RIGHT_TICK.toPx(), ly), strokeWidth = 1.5f)
-                        val top = ly - label.size.height / 2f + side * label.size.height / 2f
-                        drawText(label, topLeft = Offset(right + RIGHT_TICK.toPx() + 2.dp.toPx(), top))
+                        drawText(label, topLeft = Offset(right + RIGHT_TICK.toPx() + 2.dp.toPx(), ly - label.size.height / 2f))
                     }
 
                     // Temperature labels in the gutter, which stays in place.
-                    var grid = tMin
-                    while (grid <= tMax + 1e-6) {
-                        val label = measurer.measure(formatTemperature(grid), labelStyle)
-                        drawText(label, topLeft = Offset(left - label.size.width - 4.dp.toPx(), y(grid) - label.size.height / 2f))
-                        grid += tStep
+                    for (celsius in listOf(tMid - tStep, tMid, tMid + tStep)) {
+                        val label = measurer.measure(formatTemperature(celsius), labelStyle)
+                        drawText(label, topLeft = Offset(left - label.size.width - 4.dp.toPx(), y(celsius) - label.size.height / 2f))
                     }
 
                     // Time axis: a tick per hour, longer every three; times every six hours, then the days.
@@ -425,8 +404,8 @@ private fun skySamples(start: Instant, end: Instant, settings: WidgetSettings): 
 private fun cloudColor(cover: Float): Color =
     lerp(CLOUD_FEW, CLOUD_OVERCAST, cover).copy(alpha = CLOUD_MIN_ALPHA + (CLOUD_MAX_ALPHA - CLOUD_MIN_ALPHA) * cover)
 
-/** A label on the right axis at [share] of the sky's height, centered on it ([side] 0), above (−1) or below (1). */
-private data class AxisLabel(val layout: TextLayoutResult, val share: Float, val side: Float)
+/** A label on the right axis, centered at [share] of the sky's height. */
+private data class AxisLabel(val layout: TextLayoutResult, val share: Float)
 
 /**
  * [points] of x and value, held level out to [left] and [right], so a series drawn between its hours
@@ -526,24 +505,27 @@ private fun LegendItem(label: String, style: TextStyle, swatch: DrawScope.() -> 
 }
 
 /**
- * Axis range and grid step for [values]: whole grid steps around them, at least [MIN_TEMPERATURE_SPAN]
- * wide so a calm day does not look dramatic; 5° steps, 10° for wide ranges.
+ * The temperature axis for [values] as its middle label and the step to the ones above and below,
+ * which lie a third of the sky's height apart: the first of [temperatureSteps] that keeps the values
+ * [TEMPERATURE_MARGIN] clear of the sky's edges.
  */
-private fun temperatureScale(values: List<Double>): Triple<Double, Double, Double> {
-    if (values.isEmpty()) return Triple(0.0, MIN_TEMPERATURE_SPAN, 5.0)
+internal fun temperatureScale(values: List<Double>): Pair<Double, Double> {
+    if (values.isEmpty()) return 5.0 to 5.0
     val low = values.min()
     val high = values.max()
-    val step = if (high - low > 30.0) 10.0 else 5.0
-    var min = floor(low / step) * step
-    var max = ceil(high / step) * step
-    while (max - min < MIN_TEMPERATURE_SPAN) {
-        min -= step / 2
-        max += step / 2
-    }
-    min = floor(min / step) * step
-    max = ceil(max / step) * step
-    return Triple(min, max, step)
+    // The sky is three steps high, the middle label halfway up.
+    val reach = 1.5 - 3 * (TEMPERATURE_MARGIN / SKY_HEIGHT)
+    return temperatureSteps()
+        .map { (step, grid) -> ((low + high) / 2 / grid).roundToInt() * grid to step }
+        .first { (middle, step) -> maxOf(high - middle, middle - low) <= reach * step }
 }
+
+/**
+ * Steps between the temperature labels, each with what the middle label is a multiple of, so that
+ * the labels stay easy to read: even numbers or multiples of five.
+ */
+private fun temperatureSteps(): Sequence<Pair<Double, Double>> =
+    sequenceOf(4.0 to 2.0, 5.0 to 5.0, 6.0 to 2.0, 8.0 to 2.0) + generateSequence(10.0) { it + 5.0 }.map { it to 5.0 }
 
 private fun seconds(instant: Instant): Double = instant.epochSecond + instant.nano / 1e9
 
@@ -560,7 +542,7 @@ private val GUTTER = 36.dp
 private val RIGHT_GUTTER = 36.dp
 private val RIGHT_TICK = 3.dp
 private val SKY_HEIGHT = 210.dp
-private val TEMPERATURE_MARGIN = 14.dp
+private val TEMPERATURE_MARGIN = 6.dp
 private val AXIS_TICK = 5.dp
 private val AXIS_ROW = 16.dp
 private val TRACK = 3.dp
@@ -568,7 +550,6 @@ private val CHART_HEIGHT = SKY_HEIGHT + AXIS_TICK + 1.dp + AXIS_ROW * 2 + 6.dp +
 private val SKY_SAMPLE: Duration = Duration.ofMinutes(5)
 private val SELECTED_POINT = 4.dp
 private const val SELECTED_HOUR_ALPHA = 0.22f
-private const val MIN_TEMPERATURE_SPAN = 10.0
 
 /** The share of the sky's height a full precipitation bar takes. */
 private const val PRECIPITATION_SHARE = 1f / 3f

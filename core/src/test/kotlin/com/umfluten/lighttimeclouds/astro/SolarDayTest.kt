@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Duration
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -70,13 +71,38 @@ class SolarDayTest {
     }
 
     @Test
-    fun `moon events at polar latitude stay well-formed over a whole month`() {
-        val start = ZonedDateTime.of(2026, 12, 1, 0, 0, 0, 0, polarZone).toInstant()
-        val end = start.plus(Duration.ofDays(30))
-        val events = SolarDay.moonEventsBetween(start, end, polarZone, polarLat, polarLon)
+    fun `moonrise and moonset fall on the asked day, which now and then lacks one of them`() {
+        val days = (0L until 30).map { LocalDate.of(2026, 10, 1).plusDays(it) }
+        val times = days.map { SolarDay.moonTimesOn(it, zone, lat, lon) }
 
-        assertEquals(events.sortedBy { it.instant }, events)
-        assertTrue(events.all { !it.instant.isBefore(start) && !it.instant.isAfter(end) })
+        days.zip(times).forEach { (day, moon) ->
+            listOfNotNull(moon.rise, moon.set).forEach { assertEquals(day, it.atZone(zone).toLocalDate()) }
+        }
+        // The moon rises and sets about fifty minutes later each day, so about once a month a day is skipped.
+        assertTrue(times.count { it.rise == null } in 1..2)
+        assertTrue(times.count { it.set == null } in 1..2)
+    }
+
+    @Test
+    fun `no moonrise or moonset gets lost around the clock changes`() {
+        for (month in listOf(3, 10)) {
+            val first = LocalDate.of(2026, month, 1)
+            val found = (0L until 31).map { SolarDay.moonTimesOn(first.plusDays(it), zone, lat, lon) }
+                .flatMap { listOfNotNull(it.rise, it.set) }
+                .sorted()
+
+            // Rises and sets alternate, so two neighbors more than a day apart would mean one is missing.
+            found.zipWithNext().forEach { (a, b) -> assertTrue("gap from $a to $b", Duration.between(a, b) < Duration.ofHours(20)) }
+        }
+    }
+
+    @Test
+    fun `moon times at polar latitude stay on their day over a whole month`() {
+        (0L until 30).forEach {
+            val day = LocalDate.of(2026, 12, 1).plusDays(it)
+            val moon = SolarDay.moonTimesOn(day, polarZone, polarLat, polarLon)
+            listOfNotNull(moon.rise, moon.set).forEach { instant -> assertEquals(day, instant.atZone(polarZone).toLocalDate()) }
+        }
     }
 
     @Test

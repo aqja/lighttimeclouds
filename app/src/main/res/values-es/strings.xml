@@ -397,7 +397,7 @@
     <string name="date_time">%1$s, %2$s</string>
     <string name="moon_phase">Fase lunar</string>
     <string name="moon_illuminated">%1$d %% iluminada</string>
-    <string name="moon_no_events">Ni salida ni puesta de la luna en este día solar</string>
+    <string name="moon_no_events">Hoy no hay salida ni puesta de la luna</string>
     <string name="moon_stays_up">La luna permanece sobre el horizonte.</string>
     <string name="moon_stays_down">La luna permanece bajo el horizonte.</string>
     <string name="moonrise">Salida de la luna</string>

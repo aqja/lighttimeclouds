@@ -392,7 +392,7 @@
     <string name="date_time">%1$s, %2$s</string>
     <string name="moon_phase">Mondphase</string>
     <string name="moon_illuminated">%1$d %% beleuchtet</string>
-    <string name="moon_no_events">Kein Mondauf- oder -untergang an diesem Sonnentag</string>
+    <string name="moon_no_events">Heute kein Mondauf- oder -untergang</string>
     <string name="moon_stays_up">Der Mond bleibt über dem Horizont.</string>
     <string name="moon_stays_down">Der Mond bleibt unter dem Horizont.</string>
     <string name="moonrise">Mondaufgang</string>

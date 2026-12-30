@@ -398,7 +398,7 @@
     <string name="date_time">%1$s, %2$s</string>
     <string name="moon_phase">Phase de la lune</string>
     <string name="moon_illuminated">Éclairée à %1$d %%</string>
-    <string name="moon_no_events">Ni lever ni coucher de lune pendant ce jour solaire</string>
+    <string name="moon_no_events">Ni lever ni coucher de lune aujourd\'hui</string>
     <string name="moon_stays_up">La lune reste au-dessus de l’horizon.</string>
     <string name="moon_stays_down">La lune reste sous l’horizon.</string>
     <string name="moonrise">Lever de lune</string>
