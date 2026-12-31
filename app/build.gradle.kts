@@ -14,7 +14,10 @@ val keystoreProperties = rootProject.file("keystore.properties").takeIf { it.isF
 
 android {
     namespace = "com.umfluten.lighttimeclouds"
-    compileSdk = 37
+    // Compose asks for 37.1. targetSdk, which decides how Android treats the app, stays at 37.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.umfluten.lighttimeclouds"
