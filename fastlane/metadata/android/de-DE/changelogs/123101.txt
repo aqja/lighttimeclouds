@@ -1,0 +1,1 @@
+Beta: Wetter-Diagramm mit ruhigerer rechter Achse: eine Marke je Sechstel mit Hilfslinie. Die Temperaturen stehen auf denselben Linien, in feineren, runden Stufen. Der Tab „Zeiten“ zeigt Mondaufgang und -untergang von heute und lässt sich für die nächsten drei Tage aufklappen.

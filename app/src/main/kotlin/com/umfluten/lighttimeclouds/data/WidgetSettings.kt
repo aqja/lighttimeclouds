@@ -7,7 +7,7 @@ enum class DisplayMode { TWELVE_HOUR, TWENTY_FOUR_HOUR }
 /** What tapping the widget opens; [SPLIT] is the system clock inside the rings and this app outside them. */
 enum class TapAction { OWN_APP, SYSTEM_CLOCK, SPLIT }
 
-/** Light/dark variant of the dial chrome (numerals, ticks, hands); [AUTO] follows the system dark mode. */
+/** Light/dark variant of the dial chrome (numerals, ticks, hands); [AUTO] follows the wallpaper, or else the system dark mode. */
 enum class ColorMode { LIGHT, DARK, AUTO }
 
 /** Where the shown window begins: at fixed times, or right at the current time, so that the hand always sits at its start. */
@@ -49,6 +49,11 @@ data class WidgetSettings(
     val place: Place = Place.DEFAULT,
     val displayMode: DisplayMode = DisplayMode.TWENTY_FOUR_HOUR,
     val colorMode: ColorMode = ColorMode.AUTO,
+    /**
+     * Opacity (percent, 0..[MAX_BACKGROUND_OPACITY]) of a round area behind the dial, dark under
+     * light chrome and light under dark chrome; 0 shows none.
+     */
+    val backgroundOpacity: Int = 0,
     val tapAction: TapAction = TapAction.SPLIT,
     val switchStrategyType: SwitchStrategyType = SwitchStrategyType.FIXED_TIMES,
     val switchTime1Minutes: Int = 6 * 60,
@@ -109,6 +114,7 @@ data class WidgetSettings(
         const val DEFAULT_WIDGET_ID = 0
 
         const val MAX_RING_END_FADE_DEG = 30
+        const val MAX_BACKGROUND_OPACITY = 100
         const val MIN_SKY_TOP_ELEVATION_DEG = 10
         const val MAX_SKY_TOP_ELEVATION_DEG = SkyProjection.MAX_TOP_ELEVATION_DEG.toInt()
     }

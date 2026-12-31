@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- French typography: a narrow no-break space before ; ? ! and %, a no-break space before : and inside « ». -->
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <string name="widget_content_description">Horloge solaire et lunaire</string>
     <string name="widget_open_clock">Ouvrir l’application d’horloge</string>
 
@@ -98,6 +98,10 @@
     <string name="color_mode_light">Clair</string>
     <string name="color_mode_dark">Sombre</string>
     <string name="color_mode_auto_hint">Suit le mode sombre du système.</string>
+    <string name="color_mode_auto_wallpaper_hint">Clair ou sombre, selon ce qui se lit le mieux sur votre fond d’écran.</string>
+    <string name="background_opacity_label">Fond</string>
+    <string name="background_opacity_value">%1$d\u00A0%%</string>
+    <string name="background_opacity_hint">Une zone ronde derrière le cadran, sombre sous des chiffres clairs et claire sous des chiffres sombres, pour un fond d’écran chargé.</string>
     <string name="section_tap_action">Un appui ouvre</string>
     <string name="tap_action_system_clock">L’horloge</string>
     <string name="tap_action_own_app">Cette appli</string>
@@ -394,7 +398,7 @@
     <string name="date_time">%1$s, %2$s</string>
     <string name="moon_phase">Phase de la lune</string>
     <string name="moon_illuminated">Éclairée à %1$d %%</string>
-    <string name="moon_no_events">Ni lever ni coucher de lune pendant ce jour solaire</string>
+    <string name="moon_no_events">Ni lever ni coucher de lune aujourd\'hui</string>
     <string name="moon_stays_up">La lune reste au-dessus de l’horizon.</string>
     <string name="moon_stays_down">La lune reste sous l’horizon.</string>
     <string name="moonrise">Lever de lune</string>
@@ -449,8 +453,8 @@
     <string name="menu_about">À propos</string>
     <string name="menu_support">Soutenir</string>
     <string name="about_version">Version %1$s</string>
-    <string name="about_text">Horloge analogique du soleil et de la lune pour l’écran d’accueil. Libre et open source sous licence MIT, © 2026 aqja. Sans publicité ni pistage.</string>
-    <!-- "2000-82B" is part of the theory's name, not a range. -->
-    <string name="about_credits" tools:ignore="TypographyDashes">Soleil et lune d’après les théories ELP 2000-82B et VSOP87 (IMCCE, Observatoire de Paris), couleurs du ciel d’après Horizon (licence MIT). %1$s.</string>
+    <string name="about_text">Horloge analogique du soleil et de la lune pour l’écran d’accueil.</string>
+    <string name="about_license">Libre et open source sous licence MIT, ©\u00A02026 aqja.</string>
+    <string name="about_privacy">Sans publicité ni pistage.</string>
     <string name="about_licenses">Licences</string>
 </resources>

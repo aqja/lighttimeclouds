@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <string name="app_name" translatable="false">LightTimeClouds</string>
     <string name="widget_content_description">Sun and moon clock</string>
     <string name="widget_open_clock">Open clock app</string>
@@ -98,6 +98,10 @@
     <string name="color_mode_light">Light</string>
     <string name="color_mode_dark">Dark</string>
     <string name="color_mode_auto_hint">Follows the system dark mode.</string>
+    <string name="color_mode_auto_wallpaper_hint">Light or dark, whichever reads better on your wallpaper.</string>
+    <string name="background_opacity_label">Background</string>
+    <string name="background_opacity_value">%1$d%%</string>
+    <string name="background_opacity_hint">A round area behind the dial, dark under light numerals and light under dark ones, for a busy wallpaper.</string>
     <string name="section_tap_action">Tapping opens</string>
     <string name="tap_action_system_clock">Clock app</string>
     <string name="tap_action_own_app">This app</string>
@@ -409,7 +413,7 @@
     <string name="date_time">%1$s, %2$s</string>
     <string name="moon_phase">Moon phase</string>
     <string name="moon_illuminated">%1$d%% illuminated</string>
-    <string name="moon_no_events">No moonrise or moonset on this solar day</string>
+    <string name="moon_no_events">No moonrise or moonset today</string>
     <string name="moon_stays_up">The moon stays above the horizon.</string>
     <string name="moon_stays_down">The moon stays below the horizon.</string>
     <string name="moonrise">Moonrise</string>
@@ -464,8 +468,8 @@
     <string name="menu_about">About</string>
     <string name="menu_support">Support</string>
     <string name="about_version">Version %1$s</string>
-    <string name="about_text">Analog sun and moon clock for the home screen. Free and open source under the MIT License, © 2026 aqja. No ads, no tracking.</string>
-    <!-- "2000-82B" is part of the theory's name, not a range. -->
-    <string name="about_credits" tools:ignore="TypographyDashes">Sun and moon after the theories ELP 2000-82B and VSOP87 (IMCCE, Paris Observatory), sky colors after Horizon (MIT License). %1$s.</string>
+    <string name="about_text">Analog sun and moon clock for the home screen.</string>
+    <string name="about_license">Free and open source under the MIT License, ©\u00A02026 aqja.</string>
+    <string name="about_privacy">No ads, no tracking.</string>
     <string name="about_licenses">Licenses</string>
 </resources>

@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.umfluten.lighttimeclouds.R
@@ -42,7 +43,6 @@ import com.umfluten.lighttimeclouds.astro.LunarEclipse
 import com.umfluten.lighttimeclouds.astro.LunarEvent
 import com.umfluten.lighttimeclouds.astro.LunarEvents
 import com.umfluten.lighttimeclouds.astro.LunarStandstill
-import com.umfluten.lighttimeclouds.astro.MoonEventType
 import com.umfluten.lighttimeclouds.astro.NotableFullMoon
 import com.umfluten.lighttimeclouds.astro.SolarDay
 import com.umfluten.lighttimeclouds.astro.SolarEventType
@@ -60,8 +60,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * The moon's phase, which opens to the dates of the coming cycle, its rise and set, its coming
- * special events (supermoon and micromoon, eclipses, standstills), then all sun
+ * The moon's phase, which opens to the dates of the coming cycle, today's moonrise and moonset,
+ * which open to those of the next days, its coming special events (supermoon and micromoon,
+ * eclipses, standstills), then all sun
  * events of the current solar day, at the widget's (possibly not yet saved) place, in that place's
  * time zone. Dates only show where they change. Past events are dimmed, the next one is
  * highlighted; refreshes every minute.
@@ -73,22 +74,14 @@ internal fun TimesTab(settings: WidgetSettings, padding: PaddingValues) {
     val events = remember(place, now) {
         SolarDay.eventsAround(now.toInstant(), now.zone, place.latitude, place.longitude)
     }
-    val moonEvents = remember(events) {
-        val start = events.first().instant
-        val end = events.last().instant
-        if (start == null || end == null) {
-            emptyList()
-        } else {
-            SolarDay.moonEventsBetween(start, end, now.zone, place.latitude, place.longitude)
-        }
-    }
+    val today = now.toLocalDate()
+    val moonToday = remember(place, today) { SolarDay.moonTimesOn(today, now.zone, place.latitude, place.longitude) }
     // Searching years ahead for eclipses takes a moment: off the main thread, once an hour.
     val hour = now.toInstant().truncatedTo(ChronoUnit.HOURS)
     val lunarEvents by produceState<List<LocalLunarEvent>?>(null, place.latitude, place.longitude, hour) {
         value = withContext(Dispatchers.Default) { LunarEvents.upcoming(now.toInstant(), place.latitude, place.longitude) }
     }
     val nextIndex = events.indexOfFirst { it.instant?.isAfter(now.toInstant()) == true }
-    val nextMoonIndex = moonEvents.indexOfFirst { it.instant.isAfter(now.toInstant()) }
     val formats = rememberUiFormats()
 
     LazyColumn(contentPadding = padding) {
@@ -105,7 +98,7 @@ internal fun TimesTab(settings: WidgetSettings, padding: PaddingValues) {
         }
         item {
             val illumination = SunMoonCalculator.moonIllumination(now.toInstant())
-            // The phase, which opens to the coming cycle, then moonrise and moonset.
+            // The phase, which opens to the coming cycle, then moonrise and moonset, which open to the next days.
             val rowModifier = Modifier.padding(horizontal = 16.dp)
             val spacing = Arrangement.spacedBy(8.dp)
             var phasesOpen by rememberSaveable { mutableStateOf(false) }
@@ -127,28 +120,41 @@ internal fun TimesTab(settings: WidgetSettings, padding: PaddingValues) {
             AnimatedVisibility(phasesOpen) {
                 MoonPhaseList(now, formats, rowModifier)
             }
-            Row(rowModifier.padding(top = 8.dp), horizontalArrangement = spacing) {
-                if (moonEvents.isEmpty()) {
+            var moonTimesOpen by rememberSaveable { mutableStateOf(false) }
+            Row(
+                Modifier
+                    .padding(top = 8.dp)
+                    .fillMaxWidth()
+                    .expandable(moonTimesOpen) { moonTimesOpen = !moonTimesOpen }
+                    .then(rowModifier),
+                horizontalArrangement = spacing,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val (rise, set) = moonToday
+                if (rise == null && set == null) {
                     val up = SunMoonCalculator.moonAltitudeDegrees(now.toInstant(), place.latitude, place.longitude) > 0
                     LabeledValue(
                         label = stringResource(R.string.moon_no_events),
                         value = stringResource(if (up) R.string.moon_stays_up else R.string.moon_stays_down),
                     )
+                } else {
+                    val next = listOfNotNull(rise, set).filter { it.isAfter(now.toInstant()) }.minOrNull()
+                    listOf(R.string.moonrise to rise, R.string.moonset to set).forEach { (label, instant) ->
+                        val isNext = instant != null && instant == next
+                        LabeledValue(
+                            label = stringResource(label),
+                            // Without the zone, which the heading names.
+                            value = moonTime(instant, now, formats),
+                            note = formats.date(now),
+                            color = timelineColor(highlighted = isNext, past = instant?.isBefore(now.toInstant()) == true),
+                            fontWeight = if (isNext) FontWeight.Bold else null,
+                        )
+                    }
                 }
-                moonEvents.forEachIndexed { index, event ->
-                    val local = event.instant.atZone(now.zone)
-                    val isNext = index == nextMoonIndex
-                    LabeledValue(
-                        label = stringResource(if (event.type == MoonEventType.MOONRISE) R.string.moonrise else R.string.moonset),
-                        // Without the zone, which the heading names.
-                        value = formats.timeOfDay(local.hour * 60 + local.minute),
-                        note = formats.date(local),
-                        color = timelineColor(highlighted = isNext, past = event.instant.isBefore(now.toInstant())),
-                        fontWeight = if (isNext) FontWeight.Bold else null,
-                    )
-                }
-                // A lone moonrise or moonset keeps the width of one column.
-                if (moonEvents.size == 1) Spacer(Modifier.weight(1f))
+                ExpandArrow(moonTimesOpen)
+            }
+            AnimatedVisibility(moonTimesOpen) {
+                MoonTimesList(now, settings, formats, rowModifier)
             }
             var lunarEventsOpen by rememberSaveable { mutableStateOf(false) }
             Row(
@@ -218,6 +224,46 @@ private fun MoonPhaseList(now: ZonedDateTime, formats: UiFormats, modifier: Modi
         Hint(stringResource(R.string.moon_phases_hint))
     }
 }
+
+/** Moonrise and moonset on each of the [MOON_DAYS] days after today, a column for each. */
+@Composable
+private fun MoonTimesList(now: ZonedDateTime, settings: WidgetSettings, formats: UiFormats, modifier: Modifier) {
+    val place = settings.place
+    val today = now.toLocalDate()
+    val days = remember(place, today) {
+        (1L..MOON_DAYS).map { ahead ->
+            val date = today.plusDays(ahead)
+            date to SolarDay.moonTimesOn(date, now.zone, place.latitude, place.longitude)
+        }
+    }
+    Column(modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        val headingStyle = MaterialTheme.typography.bodySmall
+        val headingColor = MaterialTheme.colorScheme.onSurfaceVariant
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Spacer(Modifier.weight(1f))
+            listOf(R.string.moonrise, R.string.moonset).forEach {
+                Text(stringResource(it), Modifier.weight(1f), style = headingStyle, color = headingColor, textAlign = TextAlign.End)
+            }
+        }
+        days.forEach { (date, moon) ->
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(formats.date(date.atStartOfDay(now.zone)), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                listOf(moon.rise, moon.set).forEach {
+                    Text(
+                        moonTime(it, now, formats),
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.End,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The time of day of a moonrise or moonset at the place of [now], a dash where there is none. */
+private fun moonTime(instant: Instant?, now: ZonedDateTime, formats: UiFormats): String =
+    instant?.atZone(now.zone)?.let { formats.timeOfDay(it.hour * 60 + it.minute) } ?: "–"
 
 /**
  * The coming special events of the moon, each kind once, the date leading, with what makes each
@@ -326,6 +372,9 @@ private fun lunarEventNote(item: LocalLunarEvent, now: ZonedDateTime, latitude: 
     }
     return (parts + listOfNotNull(belowHorizon)).joinToString(" · ")
 }
+
+/** How many days after today the moonrise and moonset row opens to. */
+private const val MOON_DAYS = 3L
 
 /** Sun events: a square slice of the ring, so the horizon at its bottom edge stands out. */
 private val SKY_SLICE_SHAPE = RoundedCornerShape(3.dp)

@@ -1,5 +1,7 @@
 package com.umfluten.lighttimeclouds.widget
 
+import android.app.WallpaperColors
+import android.app.WallpaperManager
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Canvas
@@ -201,12 +203,23 @@ internal fun dialAngle(time: LocalDateTime, mode: DisplayMode): Double {
 internal fun chromeColor(context: Context, settings: WidgetSettings): Int =
     chromeColor(context, chromeIsDark(context, settings.colorMode))
 
-/** True when the widget sits on a dark background, so the chrome must be light. [ColorMode.AUTO] follows the system dark mode. */
+/**
+ * True when the widget sits on a dark background, so the chrome must be light. [ColorMode.AUTO]
+ * follows the home screen wallpaper, as launchers do for their own labels; without a hint from
+ * the wallpaper (before Android 12, some live wallpapers) it follows the system dark mode.
+ */
 internal fun chromeIsDark(context: Context, mode: ColorMode): Boolean = when (mode) {
     ColorMode.DARK -> true
     ColorMode.LIGHT -> false
-    ColorMode.AUTO ->
-        (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    ColorMode.AUTO -> wallpaperIsDark(context)
+        ?: ((context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES)
+}
+
+/** Whether dark text would not read on the home screen wallpaper, as Android judges it; null without that judgment. */
+private fun wallpaperIsDark(context: Context): Boolean? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+    val colors = WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM) ?: return null
+    return colors.colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT == 0
 }
 
 /**

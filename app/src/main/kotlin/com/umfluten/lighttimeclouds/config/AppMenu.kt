@@ -78,27 +78,28 @@ internal fun AppMenu() {
     }
 }
 
-/** Name, version, license and the sources the app builds on. */
+/** Name and version, what the app is, its license and what it leaves out. */
 @Composable
 private fun AboutDialog(onLicenses: () -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val version = remember { versionName(context) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.app_name)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.app_name))
                 Text(
                     stringResource(R.string.about_version, version),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.about_text))
-                Text(
-                    stringResource(R.string.about_credits, stringResource(R.string.weather_attribution)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Text(stringResource(R.string.about_license))
+                Text(stringResource(R.string.about_privacy))
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_ok)) } },

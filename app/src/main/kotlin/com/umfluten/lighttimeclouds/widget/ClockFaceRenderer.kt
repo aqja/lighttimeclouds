@@ -2,10 +2,12 @@ package com.umfluten.lighttimeclouds.widget
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
+import android.os.Build
 import androidx.core.graphics.createBitmap
 import com.umfluten.lighttimeclouds.data.DisplayMode
 import com.umfluten.lighttimeclouds.data.MoonStyle
@@ -23,7 +25,8 @@ object ClockFaceRenderer {
      * place. With [WidgetSettings.showWeather] the dial makes room for the weather ring (and the
      * hourly temperatures, if enabled), which show [weather] where it covers the shown time span
      * (nothing while there is no forecast yet). With [WidgetSettings.showNextAlarm], [nextAlarm] is
-     * marked if it falls into the shown time span.
+     * marked if it falls into the shown time span. [dark] says the widget sits on a dark background,
+     * per [WidgetSettings.colorMode].
      */
     fun render(
         context: Context,
@@ -32,10 +35,10 @@ object ClockFaceRenderer {
         weather: WeatherForecast? = null,
         now: ZonedDateTime = ZonedDateTime.now(settings.place.zone),
         nextAlarm: Instant? = null,
+        dark: Boolean = chromeIsDark(context, settings.colorMode),
     ): Bitmap {
         val size = sizePx.coerceAtLeast(1)
         val bitmap = createBitmap(size, size)
-        val dark = chromeIsDark(context, settings.colorMode)
         val temperatureKind = temperatureKindFor(settings)
         val temperaturesOutside = hasOutsideTemperatures(settings)
         val radius = dialRadius(size, settings)
@@ -44,12 +47,18 @@ object ClockFaceRenderer {
             settings.showWeather -> LAYOUT_WEATHER
             else -> LAYOUT_PLAIN
         }
-        val dial = Dial(
-            context, Canvas(bitmap), cx = size / 2f, cy = size / 2f, radius, ringBandsFor(settings), layout, settings, now,
+        fun dialOn(canvas: Canvas) = Dial(
+            context, canvas, cx = size / 2f, cy = size / 2f, radius, ringBandsFor(settings), layout, settings, now,
             dark, chromeColor(context, dark),
         )
+        val canvas = Canvas(bitmap)
+        if (settings.backgroundOpacity > 0) {
+            // Under everything, out to the outside temperatures if there are any.
+            val backgroundRadius = if (temperaturesOutside) size / 2f else radius
+            canvas.drawCircle(size / 2f, size / 2f, backgroundRadius, backgroundPaint(context, dark, settings.backgroundOpacity))
+        }
 
-        with(dial) {
+        with(dialOn(canvas)) {
             withRingEndFade {
                 drawDayNightRing()
                 if (settings.showSolarMarks || settings.showSunriseSunsetMarks) drawSolarMarks()
@@ -57,6 +66,10 @@ object ClockFaceRenderer {
             }
             if (settings.showSunInRing || settings.showMoonInRing) drawSkyBodies()
             if (settings.showWeather && weather != null) drawWeatherRing(weather)
+        }
+        // Ticks, numerals, temperatures, moon and hands go onto a layer of their own, to lay a halo under them.
+        val chrome = createBitmap(size, size)
+        with(dialOn(Canvas(chrome))) {
             drawTicksAndNumerals()
             if (settings.showNextAlarm && nextAlarm != null) drawAlarmTick(nextAlarm)
             if (temperatureKind != null && weather != null) {
@@ -75,9 +88,52 @@ object ClockFaceRenderer {
             drawHands()
             drawCenterPin()
         }
+        canvas.drawWithHalo(chrome, dark, blur = radius * HALO_BLUR)
+        chrome.recycle()
         return bitmap
     }
 }
+
+/**
+ * Draws [layer] on a soft halo in the opposite tone, the blurred outline of what it shows: as
+ * launchers shade their labels, so numerals, ticks and hands also read where the wallpaper behind
+ * them is as light as they are ([dark] background, light chrome) or as dark (the other way round).
+ */
+private fun Canvas.drawWithHalo(layer: Bitmap, dark: Boolean, blur: Float) {
+    val offset = IntArray(2)
+    val halo = layer.extractAlpha(Paint().apply { maskFilter = BlurMaskFilter(blur, BlurMaskFilter.Blur.NORMAL) }, offset)
+    val haloPaint = Paint().apply { color = if (dark) HALO_ON_DARK else HALO_ON_LIGHT }
+    // Blurred, a thin stroke keeps little of its opacity; drawn again, the halo gains it back.
+    repeat(HALO_PASSES) { drawBitmap(halo, offset[0].toFloat(), offset[1].toFloat(), haloPaint) }
+    halo.recycle()
+    drawBitmap(layer, 0f, 0f, null)
+}
+
+/**
+ * The round area behind the dial at [opacity] percent: dark under the light chrome on a [dark]
+ * background, light under the dark chrome; from Android 12 on in the wallpaper's neutral tones,
+ * like the system's own surfaces.
+ */
+private fun backgroundPaint(context: Context, dark: Boolean, opacity: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    color = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        context.getColor(if (dark) android.R.color.system_neutral1_900 else android.R.color.system_neutral1_50)
+    } else if (dark) {
+        Color.rgb(28, 28, 32)
+    } else {
+        Color.rgb(242, 242, 245)
+    }
+    alpha = opacity * 255 / WidgetSettings.MAX_BACKGROUND_OPACITY
+}
+
+/** Blur radius of the halo, as a fraction of the dial radius. */
+private const val HALO_BLUR = 0.02f
+
+/** How often the halo is drawn over itself. */
+private const val HALO_PASSES = 3
+
+/** Halo under the light chrome on a dark background, and under the dark chrome on a light one. */
+private val HALO_ON_DARK = Color.argb(200, 0, 0, 0)
+private val HALO_ON_LIGHT = Color.argb(220, 255, 255, 255)
 
 /** Radius (px) of a dial filling a clock [size] px wide. */
 private fun fullDialRadius(size: Int): Float = size / 2f * 0.96f

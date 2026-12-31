@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <string name="widget_content_description">Reloj de sol y luna</string>
     <string name="widget_open_clock">Abrir la app de reloj</string>
 
@@ -97,6 +97,10 @@
     <string name="color_mode_light">Claro</string>
     <string name="color_mode_dark">Oscuro</string>
     <string name="color_mode_auto_hint">Sigue el modo oscuro del sistema.</string>
+    <string name="color_mode_auto_wallpaper_hint">Claro u oscuro, según lo que mejor se lea sobre tu fondo de pantalla.</string>
+    <string name="background_opacity_label">Fondo</string>
+    <string name="background_opacity_value">%1$d\u00A0%%</string>
+    <string name="background_opacity_hint">Un área redonda detrás de la esfera, oscura bajo números claros y clara bajo números oscuros, para un fondo de pantalla recargado.</string>
     <string name="section_tap_action">Al tocar se abre</string>
     <string name="tap_action_system_clock">App de reloj</string>
     <string name="tap_action_own_app">Esta app</string>
@@ -393,7 +397,7 @@
     <string name="date_time">%1$s, %2$s</string>
     <string name="moon_phase">Fase lunar</string>
     <string name="moon_illuminated">%1$d %% iluminada</string>
-    <string name="moon_no_events">Ni salida ni puesta de la luna en este día solar</string>
+    <string name="moon_no_events">Hoy no hay salida ni puesta de la luna</string>
     <string name="moon_stays_up">La luna permanece sobre el horizonte.</string>
     <string name="moon_stays_down">La luna permanece bajo el horizonte.</string>
     <string name="moonrise">Salida de la luna</string>
@@ -448,8 +452,8 @@
     <string name="menu_about">Acerca de</string>
     <string name="menu_support">Apoyar</string>
     <string name="about_version">Versión %1$s</string>
-    <string name="about_text">Reloj analógico de sol y luna para la pantalla de inicio. Libre y de código abierto bajo la licencia MIT, © 2026 aqja. Sin anuncios ni rastreo.</string>
-    <!-- "2000-82B" is part of the theory's name, not a range. -->
-    <string name="about_credits" tools:ignore="TypographyDashes">Sol y luna según las teorías ELP 2000-82B y VSOP87 (IMCCE, Observatorio de París), colores del cielo según Horizon (licencia MIT). %1$s.</string>
+    <string name="about_text">Reloj analógico de sol y luna para la pantalla de inicio.</string>
+    <string name="about_license">Libre y de código abierto bajo la licencia MIT, ©\u00A02026 aqja.</string>
+    <string name="about_privacy">Sin anuncios ni rastreo.</string>
     <string name="about_licenses">Licencias</string>
 </resources>
