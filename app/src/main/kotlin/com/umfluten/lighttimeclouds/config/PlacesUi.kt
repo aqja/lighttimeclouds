@@ -1,6 +1,5 @@
 package com.umfluten.lighttimeclouds.config
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -212,11 +211,10 @@ internal fun PlaceEditorDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 ListItem(
-                    headlineContent = { Text(stringResource(R.string.place_time_zone)) },
                     supportingContent = { Text(zoneLabel(zone)) },
                     trailingContent = { TextButton(onClick = { showZonePicker = true }) { Text(stringResource(R.string.action_change)) } },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                )
+                ) { Text(stringResource(R.string.place_time_zone)) }
             }
         },
         confirmButton = {
@@ -275,12 +273,11 @@ private fun ZonePickerDialog(selected: ZoneId, onSelect: (ZoneId) -> Unit, onDis
                 LazyColumn(Modifier.heightIn(max = 360.dp), state = listState) {
                     items(matches, key = { it.id }) { zone ->
                         ListItem(
+                            onClick = { onSelect(zone) },
                             leadingContent = { RadioButton(selected = zone == selected, onClick = null) },
-                            headlineContent = { Text(zone.id) },
                             supportingContent = { Text("UTC" + offsetText(zone)) },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                            modifier = Modifier.clickable { onSelect(zone) },
-                        )
+                        ) { Text(zone.id) }
                     }
                 }
             }

@@ -32,9 +32,12 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -268,6 +271,12 @@ internal fun LabeledSlider(
             Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
             Text(value, style = MaterialTheme.typography.bodyLarge)
         }
-        Slider(value = position, onValueChange = onChange, valueRange = range, steps = steps)
+        // The state keeps the range and steps it was created with.
+        key(range, steps) {
+            val state = rememberSliderState(position, steps, trackRange = range)
+            // The value also changes from outside, such as on reset.
+            SideEffect { state.value = position }
+            Slider(state = state, onValueChange = onChange)
+        }
     }
 }
