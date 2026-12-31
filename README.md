@@ -12,7 +12,7 @@ Android home screen widget: an analog sun and moon clock, inspired by [sunclock.
 - **Sun and moon** in the ring at their real height, with their paths over the day, the moon with its phase
 - **Weather** (optional): cloud cover, rain and snow of the coming hours as a ring, temperatures around the edge and the weather in a few words beside the clock
 - **Marks** for sunrise, sunset, solar noon and the next alarm
-- **Places** with their own time zone, typed in or shared from a map app; several widgets make a world clock
+- **Places** with their own time zone, shared from a map app, or pasted as one string: decimal degrees, degrees with minutes and seconds, UTM, MGRS, Plus Code, Maidenhead, CH1903/CH1903+ or a map link; several widgets make a world clock
 - **Private:** no location permission, no tracking; the network is only used for the weather forecast from Open-Meteo
 - Light and dark mode in Material You colors, freely resizable, in English, German, Spanish and French
 

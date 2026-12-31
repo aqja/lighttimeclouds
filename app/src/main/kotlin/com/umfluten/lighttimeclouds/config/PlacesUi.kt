@@ -38,14 +38,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.umfluten.lighttimeclouds.R
 import com.umfluten.lighttimeclouds.data.Place
 import com.umfluten.lighttimeclouds.data.WidgetSettings
 import com.umfluten.lighttimeclouds.data.roundCoordinate
+import com.umfluten.lighttimeclouds.geo.SharedLocation
+import com.umfluten.lighttimeclouds.geo.ZoneSuggestion
+import java.math.BigDecimal
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -104,6 +107,8 @@ internal fun LocationSection(settings: WidgetSettings, viewModel: ConfigViewMode
         PlaceEditorDialog(
             place = place,
             isNew = isNew,
+            // A place added by hand starts with an empty field, ready for pasting.
+            startEmpty = isNew,
             onSave = {
                 viewModel.savePlace(it)
                 editing = null
@@ -151,27 +156,53 @@ private fun PlaceRow(
     }
 }
 
+/**
+ * Name, coordinates and time zone of a place. The coordinates are one field that takes a whole
+ * string in any notation [SharedLocation.parse] knows; a name that comes with it fills an empty
+ * name field.
+ */
 @Composable
 internal fun PlaceEditorDialog(
     place: Place,
     isNew: Boolean,
     onSave: (Place) -> Unit,
     onDismiss: () -> Unit,
+    startEmpty: Boolean = false,
 ) {
+    val oIsEast = oIsEast(LocalConfiguration.current.locales[0].language)
     var name by remember { mutableStateOf(place.name) }
-    var latText by remember { mutableStateOf(place.latitude.toString()) }
-    var lonText by remember { mutableStateOf(place.longitude.toString()) }
+    var coordinates by remember {
+        mutableStateOf(if (startEmpty) "" else "${plain(place.latitude)}, ${plain(place.longitude)}")
+    }
     var zone by remember { mutableStateOf(place.zone) }
+    // The zone follows the coordinates, unless it was chosen by hand, now or when the place was saved.
+    var zoneFollows by remember {
+        mutableStateOf(isNew || place.zone == ZoneSuggestion.nearest(place.latitude, place.longitude))
+    }
     var showZonePicker by remember { mutableStateOf(false) }
-    val latitude = parseCoordinate(latText, LATITUDE_RANGE)
-    val longitude = parseCoordinate(lonText, LONGITUDE_RANGE)
-    val valid = name.isNotBlank() && latitude != null && longitude != null
+    val location = remember(coordinates) { SharedLocation.parse(coordinates, oIsEast) }
+    val latitude = location?.let { roundCoordinate(it.latitude) }
+    val longitude = location?.let { roundCoordinate(it.longitude) }
+    val valid = name.isNotBlank() && location != null
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (isNew) R.string.place_new else R.string.place_edit)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                CoordinateField(
+                    value = coordinates,
+                    location = location,
+                    onValueChange = { text ->
+                        coordinates = text
+                        SharedLocation.parse(text, oIsEast)?.let { found ->
+                            if (name.isBlank()) name = found.name.orEmpty()
+                            if (zoneFollows) {
+                                zone = ZoneSuggestion.nearest(roundCoordinate(found.latitude), roundCoordinate(found.longitude)) ?: zone
+                            }
+                        }
+                    },
+                )
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -180,8 +211,6 @@ internal fun PlaceEditorDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                CoordinateField(latText, stringResource(R.string.place_latitude), LATITUDE_RANGE, onValueChange = { latText = it })
-                CoordinateField(lonText, stringResource(R.string.place_longitude), LONGITUDE_RANGE, onValueChange = { lonText = it })
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.place_time_zone)) },
                     supportingContent = { Text(zoneLabel(zone)) },
@@ -204,6 +233,7 @@ internal fun PlaceEditorDialog(
             selected = zone,
             onSelect = {
                 zone = it
+                zoneFollows = false
                 showZonePicker = false
             },
             onDismiss = { showZonePicker = false },
@@ -275,29 +305,42 @@ private fun selectableZones(now: Instant, include: ZoneId): List<ZoneId> =
         .map { ZoneId.of(it) }
         .sortedWith(compareBy({ it.rules.getOffset(now).totalSeconds }, { it.id }))
 
-private val LATITUDE_RANGE = -90.0..90.0
-private val LONGITUDE_RANGE = -180.0..180.0
+/** Whether the letter O stands for east ("Ost") or west ("Oeste", "Ouest") in [language]; null if neither. */
+internal fun oIsEast(language: String): Boolean? = when (language) {
+    "de" -> true
+    "es", "fr" -> false
+    else -> null
+}
 
-/** Accepts both "." and "," (decimal comma keyboards) and rounds as a place keeps it; null if not a number within [range]. */
-private fun parseCoordinate(text: String, range: ClosedFloatingPointRange<Double>): Double? =
-    text.replace(',', '.').toDoubleOrNull()?.takeIf { it in range }?.let(::roundCoordinate)
+/** [degrees] without an exponent, to be read back by the coordinate field. */
+private fun plain(degrees: Double): String = BigDecimal.valueOf(degrees).toPlainString()
 
+/** The one field for a place's coordinates, which says below what it made of its content. */
 @Composable
-private fun CoordinateField(
-    value: String,
-    label: String,
-    range: ClosedFloatingPointRange<Double>,
-    onValueChange: (String) -> Unit,
-) {
-    val isError = parseCoordinate(value, range) == null
+private fun CoordinateField(value: String, location: SharedLocation?, onValueChange: (String) -> Unit) {
+    val formats = rememberUiFormats()
+    val isError = value.isNotBlank() && location == null
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label) },
+        label = { Text(stringResource(R.string.place_coordinates)) },
         isError = isError,
-        supportingText = if (isError) ({ Text(stringResource(R.string.place_invalid_value)) }) else null,
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        supportingText = {
+            Text(
+                when {
+                    location != null -> stringResource(
+                        R.string.place_coordinates_recognized,
+                        formats.coordinates(roundCoordinate(location.latitude), roundCoordinate(location.longitude)),
+                    )
+                    value.isBlank() -> stringResource(R.string.place_coordinates_hint)
+                    SharedLocation.isShortPlusCode(value) -> stringResource(R.string.place_coordinates_short_plus_code)
+                    else -> stringResource(R.string.place_coordinates_unknown)
+                },
+            )
+        },
+        // Several lines, for a whole shared text to be pasted.
+        maxLines = 4,
+        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
         modifier = Modifier.fillMaxWidth(),
     )
 }
