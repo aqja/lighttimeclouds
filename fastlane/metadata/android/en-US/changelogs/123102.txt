@@ -1,0 +1,1 @@
+Beta: places are entered in a single field: degrees in any notation, UTM, MGRS, Plus Code, Maidenhead, CH1903/CH1903+ or a map link. It shows at once what it read, and the time zone follows. Shared places bring their names. Updated libraries.

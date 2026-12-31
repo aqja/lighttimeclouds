@@ -1,0 +1,1 @@
+Bêta : les lieux se saisissent dans un seul champ : degrés dans toute notation, UTM, MGRS, Plus Code, Maidenhead, CH1903/CH1903+ ou un lien de carte. Il affiche aussitôt ce qu’il a lu et le fuseau horaire suit. Les lieux partagés apportent leur nom. Bibliothèques mises à jour.

@@ -1,0 +1,1 @@
+Beta: Orte werden in einem einzigen Feld eingegeben: Grad in jeder Schreibweise, UTM, MGRS, Plus Code, Maidenhead, CH1903/CH1903+ oder ein Karten-Link. Es zeigt sofort, was erkannt wurde, und die Zeitzone folgt mit. Geteilte Orte bringen ihren Namen mit. Bibliotheken aktualisiert.

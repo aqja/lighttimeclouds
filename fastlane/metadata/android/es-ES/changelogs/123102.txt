@@ -1,0 +1,1 @@
+Beta: los lugares se introducen en un solo campo: grados en cualquier notación, UTM, MGRS, Plus Code, Maidenhead, CH1903/CH1903+ o un enlace de mapa. Muestra al instante lo que ha leído y la zona horaria se ajusta. Los lugares compartidos traen su nombre. Bibliotecas actualizadas.
