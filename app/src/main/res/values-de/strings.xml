@@ -142,7 +142,11 @@
     <string name="place_latitude">Breitengrad</string>
     <string name="place_longitude">Längengrad</string>
     <string name="place_time_zone">Zeitzone</string>
-    <string name="place_invalid_value">Ungültiger Wert</string>
+    <string name="place_coordinates">Koordinaten</string>
+    <string name="place_coordinates_hint">Grad, UTM, MGRS, Plus Code, Maidenhead, CH1903 oder Karten-Link einfügen</string>
+    <string name="place_coordinates_recognized">Erkannt: %1$s</string>
+    <string name="place_coordinates_unknown">Nicht erkannt</string>
+    <string name="place_coordinates_short_plus_code">Kurzer Plus Code: nötig ist der vollständige, etwa 9F4MGCC4+22</string>
     <string name="share_target_label">Als Ort hinzufügen</string>
     <string name="share_no_coordinates">Im geteilten Inhalt sind keine Koordinaten.</string>
     <string name="share_place_added">„%1$s“ zu den Orten hinzugefügt.</string>

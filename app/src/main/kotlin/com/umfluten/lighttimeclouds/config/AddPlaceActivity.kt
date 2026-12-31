@@ -58,7 +58,8 @@ class AddPlaceActivity : ComponentActivity() {
             Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)
             else -> null
         }
-        val location = shared?.let(SharedLocation::parse) ?: return null
+        val language = resources.configuration.locales[0].language
+        val location = shared?.let { SharedLocation.parse(it, oIsEast(language)) } ?: return null
         val latitude = roundCoordinate(location.latitude)
         val longitude = roundCoordinate(location.longitude)
         return Place.new(

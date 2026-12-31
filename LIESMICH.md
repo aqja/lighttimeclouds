@@ -12,7 +12,7 @@ Android-Homescreen-Widget: eine analoge Sonnen- und Monduhr, inspiriert von [sun
 - **Sonne und Mond** im Ring in ihrer echten Höhe, mit ihren Bahnen über den Tag, der Mond mit seiner Phase
 - **Wetter** (optional): Bewölkung, Regen und Schnee der nächsten Stunden als Ring, Temperaturen am Rand und das Wetter in wenigen Worten neben der Uhr
 - **Markierungen** für Sonnenaufgang, Sonnenuntergang, Sonnenmittag und den nächsten Wecker
-- **Orte** mit eigener Zeitzone, eingetippt oder aus einer Karten-App geteilt; mehrere Widgets ergeben eine Weltuhr
+- **Orte** mit eigener Zeitzone, aus einer Karten-App geteilt oder als ein String eingefügt: Dezimalgrad, Grad mit Minuten und Sekunden, UTM, MGRS, Plus Code, Maidenhead, CH1903/CH1903+ oder ein Karten-Link; mehrere Widgets ergeben eine Weltuhr
 - **Privat:** keine Standort-Berechtigung, kein Tracking; das Netz dient nur der Wettervorhersage von Open-Meteo
 - Hell- und Dunkelmodus in Material-You-Farben, frei skalierbar, auf Deutsch, Englisch, Spanisch und Französisch
 
