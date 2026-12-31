@@ -10,23 +10,51 @@ data class SharedLocation(val latitude: Double, val longitude: Double, val name:
         /** Shared texts longer than this are not searched; a location link is far shorter. */
         private const val MAX_TEXT_LENGTH = 10_000
 
+        private const val MAX_NAME_LENGTH = 80
+
         /**
          * Finds the first location in [text]: a `geo:` URI, an Organic Maps short link, a map link
-         * with the coordinates in it (OsmAnd, OpenStreetMap, Google Maps), or else a bare
+         * with the coordinates in it (OsmAnd, OpenStreetMap, Google Maps), coordinates in one of
+         * the notations of [CoordinateText] as the whole text or one of its lines, or else a bare
          * "latitude, longitude" pair. Null if there are none; addresses alone are not looked up,
          * and short links that only redirect (such as maps.app.goo.gl) are not followed.
+         * [oIsEast] is for [CoordinateText.parse].
+         *
+         * A text of several lines with a link, as map apps share it, usually starts with the
+         * place's name, which is taken if the link brings none.
          */
-        fun parse(text: String): SharedLocation? {
+        fun parse(text: String, oIsEast: Boolean? = null): SharedLocation? {
             if (text.length > MAX_TEXT_LENGTH) return null
             // A whole geo: URI may carry a label with spaces, as apps often leave it unencoded.
             val trimmed = text.trim()
-            if (trimmed.startsWith("geo:", ignoreCase = true)) return parseGeoUri(trimmed.substring(4))
-            GEO_URI.find(text)?.let { match -> return parseGeoUri(match.groupValues[1]) }
+            if (trimmed.startsWith("geo:", ignoreCase = true) && '\n' !in trimmed) return parseGeoUri(trimmed.substring(4))
+            parseLink(text)?.let { return it.copy(name = it.name ?: firstLineName(trimmed, oIsEast)) }
+            (sequenceOf(trimmed) + trimmed.lineSequence()).forEach { line ->
+                CoordinateText.parse(line, oIsEast)?.let { return it }
+            }
+            return BARE_PAIR.find(text)?.let { pointOf(it.groupValues[1], it.groupValues[2]) }
+        }
+
+        /** Whether [text] holds a Plus Code that is too short to be found without its town. */
+        fun isShortPlusCode(text: String): Boolean = text.lineSequence().any { CoordinateText.isShortPlusCode(it) }
+
+        private fun parseLink(text: String): SharedLocation? {
+            GEO_URI.find(text)?.let { match -> parseGeoUri(match.groupValues[1])?.let { return it } }
             GE0_LINK.find(text)?.let { match ->
                 Ge0.decode(match.groupValues[1], match.groupValues[2])?.let { return it }
             }
             URL.findAll(text).forEach { match -> parseMapLink(match.value)?.let { return it } }
-            return BARE_PAIR.find(text)?.let { pointOf(it.groupValues[1], it.groupValues[2]) }
+            return null
+        }
+
+        /** The first of several lines, unless it is a link or coordinates itself or too long for a name. */
+        private fun firstLineName(text: String, oIsEast: Boolean?): String? {
+            val lines = text.lines()
+            val first = lines.first().trim()
+            return first.takeIf {
+                lines.size > 1 && it.length in 1..MAX_NAME_LENGTH && !it.endsWith(':') &&
+                    "geo:" !in it && "://" !in it && CoordinateText.parse(it, oIsEast) == null
+            }
         }
 
         /**
