@@ -412,14 +412,13 @@ private fun EventRow(
                     .then(if (marker != null) Modifier.background(marker, SKY_SLICE_SHAPE) else Modifier),
             )
         },
-        headlineContent = { Text(label, color = contentColor, fontWeight = weight) },
         supportingContent = when {
             local == null -> ({ Text(stringResource(R.string.event_does_not_occur), color = contentColor) })
             showDate -> ({ Text(formats.date(local), color = contentColor) })
             else -> null
         },
         trailingContent = { Text(local?.let(formats::time) ?: "–", color = contentColor, fontWeight = weight) },
-    )
+    ) { Text(label, color = contentColor, fontWeight = weight) }
 }
 
 @StringRes

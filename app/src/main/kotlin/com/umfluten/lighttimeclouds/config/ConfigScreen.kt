@@ -10,7 +10,6 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -120,7 +119,7 @@ private fun WidgetPickerScreen(widgetIds: List<Int>, onPicked: (Int) -> Unit) {
             items(widgetIds) { id ->
                 val settings = settingsById[id]
                 ListItem(
-                    headlineContent = { Text(settings?.place?.name ?: stringResource(R.string.picker_widget_fallback, id)) },
+                    onClick = { onPicked(id) },
                     supportingContent = settings?.let { s ->
                         {
                             val mode = stringResource(
@@ -129,8 +128,7 @@ private fun WidgetPickerScreen(widgetIds: List<Int>, onPicked: (Int) -> Unit) {
                             Text("${s.place.zone.id} · $mode")
                         }
                     },
-                    modifier = Modifier.clickable { onPicked(id) },
-                )
+                ) { Text(settings?.place?.name ?: stringResource(R.string.picker_widget_fallback, id)) }
                 HorizontalDivider()
             }
         }
@@ -701,11 +699,10 @@ private fun SwitchTimeRow(label: String, minutesOfDay: Int, onPicked: (Int) -> U
     var showPicker by remember { mutableStateOf(false) }
     val formats = rememberUiFormats()
     ListItem(
-        headlineContent = { Text(label) },
+        onClick = { showPicker = true },
         trailingContent = { Text(formats.timeOfDay(minutesOfDay), style = MaterialTheme.typography.titleMedium) },
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        modifier = Modifier.clickable { showPicker = true },
-    )
+    ) { Text(label) }
     if (showPicker) {
         val state = rememberTimePickerState(
             initialHour = minutesOfDay / 60,

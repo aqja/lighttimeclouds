@@ -87,7 +87,6 @@ internal fun WeatherTab(settings: WidgetSettings, padding: PaddingValues) {
         item {
             val fetched = forecast?.fetchedAt?.atZone(now.zone)
             ListItem(
-                headlineContent = { Text(stringResource(R.string.forecast_loaded)) },
                 supportingContent = { Text(stringResource(R.string.weather_attribution)) },
                 trailingContent = {
                     val label = when {
@@ -97,7 +96,7 @@ internal fun WeatherTab(settings: WidgetSettings, padding: PaddingValues) {
                     }
                     Text(label)
                 },
-            )
+            ) { Text(stringResource(R.string.forecast_loaded)) }
         }
     }
 }
