@@ -275,9 +275,8 @@ private val BODY_SPEED_INTERVAL: Duration = Duration.ofMinutes(10)
 /**
  * [brightLimbAngle] (from the zenith, counterclockwise, see
  * [SunMoonCalculator.moonBrightLimbAngle]) on a body in the ring at [screenAngleDeg] (0 = top, so
- * including the dial's rotation): the zenith
- * there points to the far edge, not to the top of the screen. Counted from the top of the
- * screen, counterclockwise, like [drawMoonPhase].
+ * including the dial's rotation): the zenith there points to the far edge, not to the top of the
+ * screen. Counted from the top of the screen, counterclockwise, like [drawMoonPhase].
  */
 internal fun brightLimbOnDial(brightLimbAngle: Double, screenAngleDeg: Double, horizon: SkyHorizon): Double {
     val zenith = -Math.toRadians(screenAngleDeg) + if (horizon == SkyHorizon.OUTER) PI else 0.0

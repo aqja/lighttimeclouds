@@ -73,7 +73,7 @@ class WidgetPrefsRepository(private val context: Context) {
             ringEndFadeDeg = (prefs[k.ringEndFade] ?: d.ringEndFadeDeg).coerceIn(0, WidgetSettings.MAX_RING_END_FADE_DEG),
             skyHorizon = prefs.enumOr(k.skyHorizon, d.skyHorizon),
             skyTopElevationDeg = (prefs[k.skyTopElevation] ?: d.skyTopElevationDeg)
-                .coerceAtMost(WidgetSettings.MAX_SKY_TOP_ELEVATION_DEG),
+                .coerceIn(WidgetSettings.MIN_SKY_TOP_ELEVATION_DEG, WidgetSettings.MAX_SKY_TOP_ELEVATION_DEG),
             showSunInRing = prefs[k.sunInRing] ?: d.showSunInRing,
             showMoonInRing = prefs[k.moonInRing] ?: d.showMoonInRing,
             showSunPathInRing = prefs[k.sunPathInRing] ?: d.showSunPathInRing,

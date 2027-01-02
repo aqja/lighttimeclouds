@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -62,10 +63,9 @@ import kotlinx.coroutines.withContext
 /**
  * The moon's phase, which opens to the dates of the coming cycle, today's moonrise and moonset,
  * which open to those of the next days, its coming special events (supermoon and micromoon,
- * eclipses, standstills), then all sun
- * events of the current solar day, at the widget's (possibly not yet saved) place, in that place's
- * time zone. Dates only show where they change. Past events are dimmed, the next one is
- * highlighted; refreshes every minute.
+ * eclipses, standstills), then all sun events of the current solar day, at the widget's (possibly
+ * not yet saved) place, in that place's time zone. Dates only show where they change. Past events
+ * are dimmed, the next one is highlighted; refreshes every minute.
  */
 @Composable
 internal fun TimesTab(settings: WidgetSettings, padding: PaddingValues) {
@@ -98,38 +98,14 @@ internal fun TimesTab(settings: WidgetSettings, padding: PaddingValues) {
         }
         item {
             val illumination = SunMoonCalculator.moonIllumination(now.toInstant())
-            // The phase, which opens to the coming cycle, then moonrise and moonset, which open to the next days.
-            val rowModifier = Modifier.padding(horizontal = 16.dp)
-            val spacing = Arrangement.spacedBy(8.dp)
-            var phasesOpen by rememberSaveable { mutableStateOf(false) }
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .expandable(phasesOpen) { phasesOpen = !phasesOpen }
-                    .then(rowModifier),
-                horizontalArrangement = spacing,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            ExpandableRow(details = { MoonPhaseList(now, formats, it) }) {
                 LabeledValue(
                     label = stringResource(R.string.moon_phase),
                     value = stringResource(moonPhaseLabel(SunMoonCalculator.moonPhaseOf(illumination.phase))),
                     note = stringResource(R.string.moon_illuminated, (illumination.fraction * 100).toInt()),
                 )
-                ExpandArrow(phasesOpen)
             }
-            AnimatedVisibility(phasesOpen) {
-                MoonPhaseList(now, formats, rowModifier)
-            }
-            var moonTimesOpen by rememberSaveable { mutableStateOf(false) }
-            Row(
-                Modifier
-                    .padding(top = 8.dp)
-                    .fillMaxWidth()
-                    .expandable(moonTimesOpen) { moonTimesOpen = !moonTimesOpen }
-                    .then(rowModifier),
-                horizontalArrangement = spacing,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            ExpandableRow(Modifier.padding(top = 8.dp), details = { MoonTimesList(now, settings, formats, it) }) {
                 val (rise, set) = moonToday
                 if (rise == null && set == null) {
                     val up = SunMoonCalculator.moonAltitudeDegrees(now.toInstant(), place.latitude, place.longitude) > 0
@@ -151,31 +127,14 @@ internal fun TimesTab(settings: WidgetSettings, padding: PaddingValues) {
                         )
                     }
                 }
-                ExpandArrow(moonTimesOpen)
             }
-            AnimatedVisibility(moonTimesOpen) {
-                MoonTimesList(now, settings, formats, rowModifier)
-            }
-            var lunarEventsOpen by rememberSaveable { mutableStateOf(false) }
-            Row(
-                Modifier
-                    .padding(top = 8.dp)
-                    .fillMaxWidth()
-                    .expandable(lunarEventsOpen) { lunarEventsOpen = !lunarEventsOpen }
-                    .then(rowModifier),
-                horizontalArrangement = spacing,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            ExpandableRow(Modifier.padding(top = 8.dp), details = { LunarEventList(lunarEvents.orEmpty(), now, place.latitude, formats, it) }) {
                 val next = lunarEvents?.firstOrNull()?.event
                 LabeledValue(
                     label = stringResource(R.string.moon_events),
                     value = next?.let { lunarEventLabel(it) } ?: "…",
                     note = next?.let { lunarEventDate(it, now, formats) }.orEmpty(),
                 )
-                ExpandArrow(lunarEventsOpen)
-            }
-            AnimatedVisibility(lunarEventsOpen) {
-                LunarEventList(lunarEvents.orEmpty(), now, place.latitude, formats, rowModifier)
             }
             HorizontalDivider(Modifier.padding(top = 8.dp))
         }
@@ -201,6 +160,25 @@ internal fun TimesTab(settings: WidgetSettings, padding: PaddingValues) {
     }
 }
 
+/** [values] side by side in a row that opens to [details] below it, which get the row's side margins as a modifier. */
+@Composable
+private fun ExpandableRow(modifier: Modifier = Modifier, details: @Composable (Modifier) -> Unit, values: @Composable RowScope.() -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val margins = Modifier.padding(horizontal = 16.dp)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .expandable(open) { open = !open }
+            .then(margins),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        values()
+        ExpandArrow(open)
+    }
+    AnimatedVisibility(open) { details(margins) }
+}
+
 /**
  * The eight phases at their next moment or beginning, in order of time, the date leading, since
  * they lie days or weeks ahead.
@@ -215,7 +193,7 @@ private fun MoonPhaseList(now: ZonedDateTime, formats: UiFormats, modifier: Modi
                 Text(stringResource(moonPhaseLabel(phase)), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 Text(formats.date(local), style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    formats.timeOfDay(local.hour * 60 + local.minute),
+                    formats.timeOfDay(local),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -263,7 +241,7 @@ private fun MoonTimesList(now: ZonedDateTime, settings: WidgetSettings, formats:
 
 /** The time of day of a moonrise or moonset at the place of [now], a dash where there is none. */
 private fun moonTime(instant: Instant?, now: ZonedDateTime, formats: UiFormats): String =
-    instant?.atZone(now.zone)?.let { formats.timeOfDay(it.hour * 60 + it.minute) } ?: "–"
+    instant?.atZone(now.zone)?.let(formats::timeOfDay) ?: "–"
 
 /**
  * The coming special events of the moon, each kind once, the date leading, with what makes each
@@ -281,7 +259,7 @@ private fun LunarEventList(events: List<LocalLunarEvent>, now: ZonedDateTime, la
                     Text(lunarEventDate(event, now, formats), style = MaterialTheme.typography.bodyMedium)
                     if (event !is LunarStandstill) {
                         Text(
-                            formats.timeOfDay(local.hour * 60 + local.minute),
+                            formats.timeOfDay(local),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -333,7 +311,7 @@ private fun lunarEventDate(event: LunarEvent, now: ZonedDateTime, formats: UiFor
  */
 @Composable
 private fun lunarEventNote(item: LocalLunarEvent, now: ZonedDateTime, latitude: Double, formats: UiFormats): String {
-    fun time(instant: Instant) = instant.atZone(now.zone).let { formats.timeOfDay(it.hour * 60 + it.minute) }
+    fun time(instant: Instant) = formats.timeOfDay(instant.atZone(now.zone))
     fun span(start: Instant, end: Instant) = "${time(start)}–${time(end)}"
     fun percent(fraction: Double) = (fraction * 100).roundToInt().coerceIn(0, 100)
     val parts = when (val event = item.event) {

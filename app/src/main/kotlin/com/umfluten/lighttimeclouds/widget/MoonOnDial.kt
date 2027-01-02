@@ -34,15 +34,13 @@ private const val MOON_ON_HAND_TIP = 0.025f
  * [MoonStyle.ON_HOUR_HAND] the disc is drawn together with the hands, see [drawMoonOnHourHand]).
  * The angle of each point comes from [moonPointAt]. The distance from the center shows the moon's
  * altitude: a faint circle marks the horizon, above it the moon climbs outward, below it sinks
- * inward (drawn dashed and fainter). Path and horizon are drawn in the chrome [color]. The path
+ * inward (drawn dashed and fainter). Path and horizon are drawn in the chrome color. The path
  * covers the same time window as the day/night ring (the active 12h or 24h window, moving with
  * it), so it always contains the current point. With
  * [WidgetSettings.showMoonCompass], a dot and letter mark where the moon passes north, east,
  * south or west.
  */
 internal fun Dial.drawMoon() {
-    fun pointAt(time: ZonedDateTime) = moonPointAt(time)
-
     val mapper = mapperFor(settings)
     val pathStart = mapper.windowStart(now)
     val spanMinutes = Duration.between(pathStart, mapper.windowEnd(now)).toMinutes()
@@ -61,10 +59,10 @@ internal fun Dial.drawMoon() {
     val compassPoints = mutableListOf<Pair<ZonedDateTime, Int>>()
     val stepSeconds = spanMinutes * 60.0 / MOON_PATH_SAMPLES
     var previousTime = pathStart
-    var previous = pointAt(pathStart)
+    var previous = moonPointAt(pathStart)
     for (i in 1..MOON_PATH_SAMPLES) {
         val time = pathStart.plusMinutes(spanMinutes * i / MOON_PATH_SAMPLES)
-        val current = pointAt(time)
+        val current = moonPointAt(time)
         val above = previous.aboveHorizon || current.aboveHorizon
         val path = if (above) abovePath else belowPath
         if (above != lastAbove) path.moveTo(previous.x, previous.y)
@@ -103,11 +101,11 @@ internal fun Dial.drawMoon() {
             pathEffect = null
         },
     )
-    drawCompassPoints(compassPoints.map { (time, label) -> pointAt(time) to label })
+    drawCompassPoints(compassPoints.map { (time, label) -> moonPointAt(time) to label })
     if (settings.moonStyle != MoonStyle.SEPARATE_HAND) return
 
     // Hand and phase disc at the current position; faded while the moon is below the horizon.
-    val (mx, my, aboveHorizon) = pointAt(now)
+    val (mx, my, aboveHorizon) = moonPointAt(now)
     val moonSize = radius * MOON_SIZE
     val alpha = if (aboveHorizon) 255 else 110
     val dx = mx - cx
@@ -176,7 +174,7 @@ private fun Dial.drawCompassPoints(points: List<Pair<MoonPoint, Int>>) {
 }
 
 /**
- * Phase disc on the hour hand ([MoonStyle.ON_HOUR_HAND]), framed in the hand's [color] so that it
+ * Phase disc on the hour hand ([MoonStyle.ON_HOUR_HAND]), framed in the hand's color so that it
  * reads as part of the hand and a new moon stays visible. Drawn opaque so the hand does not show
  * through; below the horizon the lit part is dimmed instead.
  */

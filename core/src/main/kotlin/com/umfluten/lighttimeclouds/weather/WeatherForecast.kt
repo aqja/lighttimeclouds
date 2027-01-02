@@ -5,7 +5,8 @@ import java.time.Instant
 
 /**
  * One hourly step as Open-Meteo reports it: [cloudCoverPercent], the temperatures and the mean wind
- * ([windSpeedKmh], from [windDirectionDeg], clockwise from north) are instant values at [time]; [precipitationMm] (rain, showers and snow as water), [snowfallCm],
+ * ([windSpeedKmh], from [windDirectionDeg], clockwise from north) are instant values at [time];
+ * [precipitationMm] (rain, showers and snow as water), [snowfallCm],
  * [precipitationProbabilityPercent] (chance of more than 0.1 mm) and [windGustsKmh] (the strongest
  * gust) refer to the hour *before* [time]. The optional values are null where the model has none.
  */

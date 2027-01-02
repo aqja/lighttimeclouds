@@ -28,6 +28,10 @@ object SettingsFile {
     private val LATITUDES = -90.0..90.0
     private val LONGITUDES = -180.0..180.0
     private const val MINUTES_PER_DAY = 24 * 60
+
+    /** What place ids consist of: they name the files of cached forecasts and prefix the keys of stored places. */
+    private val PLACE_ID = Regex("[A-Za-z0-9-]{1,64}")
+
     private val PRETTY = Json { prettyPrint = true }
 
     /** What a file holds: its [places], and its settings for the widget they were decoded for. */
@@ -139,7 +143,7 @@ object SettingsFile {
 
     /** An invalid zone falls back to the device zone, as for a stored place. */
     private fun decodePlace(place: JsonObject): Place {
-        val id = requireNotNull(place.string("id")?.takeIf { it.isNotBlank() }) { "Place without id" }
+        val id = requireNotNull(place.string("id")?.takeIf(PLACE_ID::matches)) { "Place without a valid id" }
         val name = requireNotNull(place.string("name")?.takeIf { it.isNotBlank() }) { "Place without name" }
         val latitude = requireNotNull(place.double("latitude")?.takeIf { it in LATITUDES }) { "Invalid latitude" }
         val longitude = requireNotNull(place.double("longitude")?.takeIf { it in LONGITUDES }) { "Invalid longitude" }
