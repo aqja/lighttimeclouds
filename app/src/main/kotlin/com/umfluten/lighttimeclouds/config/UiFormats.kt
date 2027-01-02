@@ -48,6 +48,9 @@ internal class UiFormats(val locale: Locale, val is24Hour: Boolean) {
     /** Short weekday, e.g. "Sa." or "Sat". */
     fun weekday(dateTime: ZonedDateTime): String = format(weekdayFormat, dateTime)
 
+    /** The time of day of [dateTime], without zone, e.g. "07:42" or "7:42 AM". */
+    fun timeOfDay(dateTime: ZonedDateTime): String = format(timeOfDayFormat, dateTime)
+
     /** A time of day given in minutes since midnight, without zone. */
     fun timeOfDay(minutesOfDay: Int): String {
         val h = (minutesOfDay / 60).coerceIn(0, 23)
@@ -71,5 +74,7 @@ internal class UiFormats(val locale: Locale, val is24Hour: Boolean) {
 internal fun rememberUiFormats(): UiFormats {
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
-    return remember(locale) { UiFormats(locale, android.text.format.DateFormat.is24HourFormat(context)) }
+    // Read anew each time, so a change of the system's 12/24-hour setting shows on return to the app.
+    val is24Hour = android.text.format.DateFormat.is24HourFormat(context)
+    return remember(locale, is24Hour) { UiFormats(locale, is24Hour) }
 }

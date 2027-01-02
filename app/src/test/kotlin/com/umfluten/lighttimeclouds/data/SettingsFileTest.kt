@@ -14,41 +14,7 @@ class SettingsFileTest {
     private val paris = Place("paris", "Paris", 48.857, 2.352, ZoneId.of("Europe/Paris"))
     private val places = listOf(Place.DEFAULT, paris)
 
-    /** Every setting away from its default, so a field read from the wrong key shows. */
-    private val changed = WidgetSettings(
-        widgetId = 7,
-        place = paris,
-        displayMode = DisplayMode.TWENTY_FOUR_HOUR,
-        colorMode = ColorMode.DARK,
-        backgroundOpacity = 40,
-        tapAction = TapAction.OWN_APP,
-        switchStrategyType = SwitchStrategyType.TRAILING,
-        switchTime1Minutes = 300,
-        switchTime2Minutes = 1000,
-        switchTime24hMinutes = 120,
-        noonAtTop = false,
-        ringEndFadeDeg = 25,
-        skyHorizon = SkyHorizon.OUTER,
-        skyTopElevationDeg = 60,
-        showSunInRing = false,
-        showMoonInRing = false,
-        showSunPathInRing = true,
-        showMoonPathInRing = true,
-        showMinuteTicks = true,
-        showOddHourTicks = true,
-        showSolarMarks = false,
-        showSunriseSunsetMarks = false,
-        showMoon = false,
-        moonStyle = MoonStyle.SEPARATE_HAND,
-        showMoonCompass = false,
-        showNextAlarm = true,
-        showWeather = true,
-        weatherRingPosition = WeatherRingPosition.INSIDE,
-        temperatureDisplay = TemperatureDisplay.APPARENT,
-        temperaturePosition = TemperaturePosition.BETWEEN_NUMERALS,
-        summaryPosition = SummaryPosition.BELOW,
-        labelPosition = LabelPosition.ABOVE,
-    )
+    private val changed = changedSettings(widgetId = 7, place = paris)
 
     private fun fileWith(settings: String = "{}", place: String = """{"id":"a","name":"Berlin","latitude":52.5208,"longitude":13.4094,"zone":"Europe/Berlin"}""") =
         """{"format":"lighttimeclouds-settings","version":1,"places":[$place],"settings":$settings}"""
@@ -115,6 +81,9 @@ class SettingsFileTest {
             """{"format":"lighttimeclouds-settings","version":1,"places":[{"id":"a","name":"Berlin","latitude":52.5,"longitude":13.4}]}""",
             fileWith(place = """{"id":"a","name":"Berlin","latitude":91.0,"longitude":13.4,"zone":"Europe/Berlin"}"""),
             fileWith(place = """{"id":"a","name":" ","latitude":52.5,"longitude":13.4,"zone":"Europe/Berlin"}"""),
+            // Ids become file names and key prefixes.
+            fileWith(place = """{"id":"../a","name":"Berlin","latitude":52.5,"longitude":13.4,"zone":"Europe/Berlin"}"""),
+            fileWith(place = """{"id":"a_b","name":"Berlin","latitude":52.5,"longitude":13.4,"zone":"Europe/Berlin"}"""),
         )
         for (text in unusable) {
             assertThrows(text, IllegalArgumentException::class.java) { SettingsFile.decode(text, widgetId = 1) }

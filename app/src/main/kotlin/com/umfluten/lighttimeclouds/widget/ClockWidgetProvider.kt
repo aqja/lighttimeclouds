@@ -22,24 +22,16 @@ import com.umfluten.lighttimeclouds.data.WeatherRepository
 import com.umfluten.lighttimeclouds.data.WidgetPrefsRepository
 import com.umfluten.lighttimeclouds.data.WidgetSettings
 import com.umfluten.lighttimeclouds.weather.WeatherForecast
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZonedDateTime
 
 class ClockWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
-        val pending = goAsync()
-        CoroutineScope(Dispatchers.Default).launch {
-            try {
-                appWidgetIds.forEach { id -> updateWidget(context, appWidgetManager, id) }
-                // A newly placed widget may show weather via the template; a recent cache is reused.
-                WeatherSync.update(context, refreshNow = true)
-            } finally {
-                pending.finish()
-            }
+        runAsync {
+            appWidgetIds.forEach { id -> updateWidget(context, appWidgetManager, id) }
+            // A newly placed widget may show weather via the template; a recent cache is reused.
+            WeatherSync.update(context, refreshNow = true)
         }
         ClockAlarmScheduler.scheduleNextMinute(context)
     }
@@ -50,14 +42,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
         appWidgetId: Int,
         newOptions: Bundle,
     ) {
-        val pending = goAsync()
-        CoroutineScope(Dispatchers.Default).launch {
-            try {
-                updateWidget(context, appWidgetManager, appWidgetId)
-            } finally {
-                pending.finish()
-            }
-        }
+        runAsync { updateWidget(context, appWidgetManager, appWidgetId) }
     }
 
     override fun onEnabled(context: Context) {
@@ -70,16 +55,11 @@ class ClockWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
-        val pending = goAsync()
-        val repo = WidgetPrefsRepository(context)
-        CoroutineScope(Dispatchers.Default).launch {
-            try {
-                appWidgetIds.forEach { repo.delete(it) }
-                // Stops the hourly forecast job once no remaining widget shows weather.
-                WeatherSync.update(context, refreshNow = false)
-            } finally {
-                pending.finish()
-            }
+        runAsync {
+            val repo = WidgetPrefsRepository(context)
+            appWidgetIds.forEach { repo.delete(it) }
+            // Stops the periodic forecast job once no remaining widget shows weather.
+            WeatherSync.update(context, refreshNow = false)
         }
     }
 

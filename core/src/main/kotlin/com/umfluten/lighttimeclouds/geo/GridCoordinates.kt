@@ -7,7 +7,6 @@ import kotlin.math.cosh
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sinh
-import kotlin.math.sqrt
 
 /**
  * Universal Transverse Mercator on WGS 84, inverted with Krüger's series (to third order, good to

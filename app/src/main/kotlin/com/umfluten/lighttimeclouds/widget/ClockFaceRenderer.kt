@@ -13,6 +13,7 @@ import com.umfluten.lighttimeclouds.data.DisplayMode
 import com.umfluten.lighttimeclouds.data.MoonStyle
 import com.umfluten.lighttimeclouds.data.TemperaturePosition
 import com.umfluten.lighttimeclouds.data.WidgetSettings
+import com.umfluten.lighttimeclouds.weather.TemperatureKind
 import com.umfluten.lighttimeclouds.weather.WeatherForecast
 import java.time.Instant
 import java.time.ZonedDateTime
@@ -40,7 +41,7 @@ object ClockFaceRenderer {
         val size = sizePx.coerceAtLeast(1)
         val bitmap = createBitmap(size, size)
         val temperatureKind = temperatureKindFor(settings)
-        val temperaturesOutside = hasOutsideTemperatures(settings)
+        val temperaturesOutside = outsideTemperatureKind(settings) != null
         val radius = dialRadius(size, settings)
         val layout = when {
             temperatureKind != null && !temperaturesOutside -> LAYOUT_TEMPERATURE
@@ -138,14 +139,14 @@ private val HALO_ON_LIGHT = Color.argb(220, 255, 255, 255)
 /** Radius (px) of a dial filling a clock [size] px wide. */
 private fun fullDialRadius(size: Int): Float = size / 2f * 0.96f
 
-private fun hasOutsideTemperatures(settings: WidgetSettings): Boolean =
-    temperatureKindFor(settings) != null && settings.temperaturePosition == TemperaturePosition.OUTSIDE
+/** The temperature on the scale around the rings; null if there is none there. */
+private fun outsideTemperatureKind(settings: WidgetSettings): TemperatureKind? =
+    temperatureKindFor(settings)?.takeIf { settings.temperaturePosition == TemperaturePosition.OUTSIDE }
 
 /** Radius (px) of the dial on a clock [size] px wide; everything but an outside temperature scale is drawn within it. */
 internal fun dialRadius(size: Int, settings: WidgetSettings): Float {
     val fullRadius = fullDialRadius(size)
-    val kind = temperatureKindFor(settings)
-    if (kind == null || settings.temperaturePosition != TemperaturePosition.OUTSIDE) return fullRadius
+    val kind = outsideTemperatureKind(settings) ?: return fullRadius
     val paint = temperaturePaint(fullRadius * OUTSIDE_TEMPERATURE_SIZE, kind)
     val gap = fullRadius * OUTSIDE_TEMPERATURE_GAP
     return size / 2f - gap - 2f * TEMPERATURE_ANGLES.maxOf { labelExtent(paint, OUTSIDE_TEMPERATURE_WIDEST, it) }

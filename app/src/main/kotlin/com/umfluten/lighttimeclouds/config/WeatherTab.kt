@@ -101,7 +101,7 @@ internal fun WeatherTab(settings: WidgetSettings, padding: PaddingValues) {
     }
 }
 
-private val HOUR: Duration = Duration.ofHours(1)
+internal val HOUR: Duration = Duration.ofHours(1)
 
 /**
  * One hour from [time] on: temperatures, cloud cover and mean wind at [time], precipitation and the
@@ -151,7 +151,7 @@ private class HourValue(val label: String, val value: String, val note: String =
 @Composable
 private fun hourTitle(row: HourRow, zone: ZoneId, formats: UiFormats): String {
     val local = row.time.atZone(zone)
-    return stringResource(R.string.date_time, formats.date(local), formats.timeOfDay(local.hour * 60 + local.minute))
+    return stringResource(R.string.date_time, formats.date(local), formats.timeOfDay(local))
 }
 
 @Composable

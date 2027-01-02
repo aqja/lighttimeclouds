@@ -81,11 +81,13 @@
             </intent-filter>
         </receiver>
 
+        <!-- TIME_SET is exempt from the implicit-broadcast limits as well. -->
         <receiver
-            android:name=".widget.BootReceiver"
+            android:name=".widget.ClockRestartReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
             </intent-filter>
         </receiver>
 

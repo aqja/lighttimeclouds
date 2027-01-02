@@ -88,8 +88,8 @@ enum class Visibility { WHOLE, PART, NONE }
 data class LocalLunarEvent(val event: LunarEvent, val visibility: Visibility?)
 
 /**
- * Supermoons and micromoons (from the perigees and apogees), lunar and solar eclipses and lunar standstills,
- * from the positions of [Ephemeris]. Eclipses follow the conventions of the NASA eclipse canons:
+ * Supermoons and micromoons (from the perigees and apogees), lunar and solar eclipses and lunar
+ * standstills, from the positions of [Ephemeris]. Eclipses follow the conventions of the NASA eclipse canons:
  * the Earth's shadow enlarged by its atmosphere after Danjon, the Moon's mean radius for the
  * outer contacts and that of the valleys of its limb for the inner ones of a solar eclipse.
  */
@@ -246,11 +246,11 @@ object LunarEvents {
 
     /**
      * The next of each kind after [after] as seen from [latitude]/[longitude] (degrees), in order of
-     * time: supermoon and micromoon, the next lunar eclipse in which the Moon
-     * enters the umbra while it is up at the place, and if that one is partial also the next total
-     * one ("blood moon"), the next solar eclipse with the Sun up, and both kinds of standstill. An
-     * eclipse under way at [after] counts as the next. Penumbral lunar eclipses, hard to notice,
-     * are left out, as are kinds that do not occur within the search limits.
+     * time: supermoon and micromoon, the next lunar eclipse in which the Moon enters the umbra while
+     * it is up at the place, and if that one is partial also the next total one ("blood moon"), the
+     * next solar eclipse with the Sun up, and both kinds of standstill. An eclipse under way at
+     * [after] counts as the next. Penumbral lunar eclipses, hard to notice, are left out, as are
+     * kinds that do not occur within the search limits.
      */
     fun upcoming(after: Instant, latitude: Double, longitude: Double): List<LocalLunarEvent> {
         val events = ArrayList<LocalLunarEvent>()

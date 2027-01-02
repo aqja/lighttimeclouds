@@ -33,6 +33,15 @@ object ClockAlarmScheduler {
         alarmManager.setAndAllowWhileIdle(AlarmManager.RTC, next.toInstant().toEpochMilli(), pendingIntent(context))
     }
 
+    /** Redraws every placed widget and re-arms the alarm, even if drawing fails. */
+    suspend fun tick(context: Context) {
+        try {
+            ClockWidgetProvider.updateAll(context)
+        } finally {
+            scheduleNextMinute(context)
+        }
+    }
+
     fun cancel(context: Context) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         alarmManager.cancel(pendingIntent(context))

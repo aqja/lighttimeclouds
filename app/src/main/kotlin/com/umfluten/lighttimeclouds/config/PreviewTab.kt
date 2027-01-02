@@ -67,10 +67,10 @@ private data class PreviewFrame(
 
 /**
  * The widget as drawn with the current (possibly not yet saved) settings, with sliders for latitude,
- * longitude, day of the year, time of day and, while the ring shows the sky, the elevation at the
- * ring's far edge. The sliders only affect the preview; the time stays in the time zone of the
- * widget's place. Values start at the place, the current time and the set elevation, and start
- * over when another place (or elevation) is chosen in the settings.
+ * longitude, day of the year, time of day and the elevation at the ring's far edge. The sliders
+ * only affect the preview; the time stays in the time zone of the widget's place. Values start at
+ * the place, the current time and the set elevation, and start over when another place (or
+ * elevation) is chosen in the settings.
  */
 @Composable
 internal fun PreviewTab(settings: WidgetSettings, padding: PaddingValues) {

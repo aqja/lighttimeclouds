@@ -25,19 +25,14 @@ class PlacesRepository(private val context: Context) {
     }
 
     /** Ids of all places some widget (or the template) currently refers to. */
-    suspend fun idsInUse(): Set<String> {
-        val prefs = context.settingsDataStore.data.first()
-        return prefs.asMap().filterKeys { it.name.endsWith(WidgetPrefsRepository.PLACE_KEY_SUFFIX) }
-            .values.filterIsInstance<String>().toSet()
-    }
+    suspend fun idsInUse(): Set<String> = context.settingsDataStore.data.first().placeIdsInUse()
 
     /** Deletes [id] unless a widget still uses it or it is the last place; returns whether it was deleted. */
     suspend fun delete(id: String): Boolean {
-        if (id in idsInUse()) return false
         var deleted = false
         context.settingsDataStore.edit { prefs ->
             val ids = prefs.placeIds()
-            if (id in ids && ids.size > 1) {
+            if (id in ids && ids.size > 1 && id !in prefs.placeIdsInUse()) {
                 prefs[PLACE_IDS] = ids - id
                 val prefix = placePrefix(id)
                 prefs.asMap().keys.filter { it.name.startsWith(prefix) }.forEach { prefs -= it }
@@ -68,6 +63,9 @@ class PlacesRepository(private val context: Context) {
         private fun zoneKey(id: String) = stringPreferencesKey(placePrefix(id) + "zone")
 
         private fun Preferences.placeIds(): Set<String> = this[PLACE_IDS].orEmpty()
+
+        private fun Preferences.placeIdsInUse(): Set<String> =
+            asMap().filterKeys { it.name.endsWith(WidgetPrefsRepository.PLACE_KEY_SUFFIX) }.values.filterIsInstance<String>().toSet()
 
         /** The place [id] from a preferences snapshot; null if unknown. An invalid zone falls back to the device zone. */
         internal fun readPlace(prefs: Preferences, id: String): Place? {
